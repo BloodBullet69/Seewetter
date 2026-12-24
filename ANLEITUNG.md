@@ -17,6 +17,8 @@
 
 **Einstellungen:** In der App auf **Einstellen** tippen, rechts unter dem See. Im Bild auf den Teil tippen, der anders werden soll. Jede Änderung lässt sich mit **Rückgängig** zurücknehmen.
 
+**Sprache und Einheiten:** Unter **Einstellen** auf **Weitere Einstellungen**. Dort lassen sich die Sprache und alle Einheiten einzeln wählen, auch wenn das Handy auf Englisch steht.
+
 **Wetterdienst wechseln:** Unter **Einstellen** auf **Weitere Einstellungen**. Dort steht auch, wie oft das Wetter geholt wird.
 
 **Bleibt das Widget einmal stehen:** Einstellungen > Akku > Grenzen der Hintergrundnutzung > Nie schlafende Apps > Seewetter hinzufügen.

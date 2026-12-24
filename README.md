@@ -24,7 +24,7 @@
 - **Weather page** with the next hours, 7 and 14 days. Tap a day or an hour, and the whole lake shows its weather.
 - **Yours**: tap the part of the widget that you want to change. Everything can be switched on and off.
 - **Easy on the battery**: the widget moves only while you can see it. No service runs in the background, and you choose how often the weather is fetched.
-- **International**: dates, clock and units follow the phone. Texts are in English and German, and [another language is one file](#another-language).
+- **International**: language, clock and units follow the phone, or you choose them yourself. Texts are in English and German, and [another language is one file](#another-language).
 
 <img src="docs/images/sizes.png" width="100%" alt="Five widgets of different sizes, each with the weather of another place">
 

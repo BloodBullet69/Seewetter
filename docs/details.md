@@ -86,5 +86,6 @@ Dafür braucht der Wetterabruf zusätzlich Windgeschwindigkeit, Windrichtung, Sc
 
 - Alle Wörter stehen in `strings.xml`, eine Datei je Sprache; Englisch ist die Vorgabe. `scene` und `weather` kennen nur `Word`, die App setzt die Übersetzung ein (`Tongue`, `Say.kt`). Ohne App, also in Tests und im Vorschauprogramm, sprechen sie Deutsch.
 - Datum, Wochentage, Komma, Wochenbeginn und Uhr kommen vom Handy, Ziffern sind immer 0 bis 9.
-- Einheiten folgen dem Land des Handys, nicht der Sprache der App, und einer eigenen Wahl in den Einstellungen von Android: metrisch, britisch (mph, Meilen) oder amerikanisch (dazu Zoll).
+- **Wählbar** unter „Weitere Einstellungen“: Sprache (wie das Handy, Deutsch, Englisch), Regen in Litern, Millimetern oder Zoll, Schnee in Zentimetern oder Zoll, Wind in km/h, m/s oder mph (dann auch die Sicht in Meilen). Die Sprache merkt sich Android selbst (`LocaleManager`), die Einheiten gelten für alle Widgets.
+- Ohne eigene Wahl folgen die Einheiten dem Land des Handys und dessen Einstellung für Maße. Auf Deutsch sind es immer Liter, Zentimeter und km/h.
 - „22 Uhr“ gibt es nur auf Deutsch. In anderen Sprachen wird daraus eine andere Schreibweise, gespeichert bleibt die eigene Wahl.
