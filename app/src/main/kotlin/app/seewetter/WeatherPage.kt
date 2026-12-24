@@ -63,6 +63,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
@@ -103,6 +104,7 @@ import app.seewetter.scene.Tongue
 import app.seewetter.scene.Measure
 import app.seewetter.scene.Align
 import app.seewetter.scene.Card
+import app.seewetter.scene.CardText
 import app.seewetter.scene.Condition
 import app.seewetter.scene.HourValue
 import app.seewetter.scene.Lake
@@ -280,7 +282,7 @@ fun WeatherPage(session: Session, widgets: List<Int>, visits: Int, wear: (Palett
             val told = sentence ?: if (loading || session.busy) say(R.string.fetching) else say(R.string.no_connection)
             Bank(told, chosen.now, side.offset { IntOffset(0, bank - minOf(scroll.value, travel)) }.onSizeChanged { line = it.height }) { if (chosen.now) tune() else choose(Chosen()) }
             // Above the meadow, or a screen reader would take it for hidden.
-            lake?.let { Header(it, settings.lettering, dot, strip, spoken(it, number)) }
+            lake?.let { Header(it, settings.lettering, dot, strip, spoken(it, number)) { minOf(scroll.value, travel) } }
             // What slides under the bank dissolves there.
             Canvas(Modifier.fillMaxSize()) {
                 val deep = minOf((scroll.value - travel) / dot, SHADE)
@@ -341,7 +343,7 @@ private fun DrawScope.lake(frame: Bitmap, dot: Int, strip: Int, shift: Int) {
 
 /** Place, weather and the large number stay where they are while the lake moves. */
 @Composable
-private fun Header(lake: Lake, lettering: Lettering, dot: Int, strip: Int, spoken: String) {
+private fun Header(lake: Lake, lettering: Lettering, dot: Int, strip: Int, spoken: String, shift: () -> Int) {
     val picture = lake.picture
     // From one number to the next the digits roll, in a few steps, as befits pixels.
     var last by remember { mutableStateOf(lake.number) }
@@ -360,11 +362,22 @@ private fun Header(lake: Lake, lettering: Lettering, dot: Int, strip: Int, spoke
         drawImage(digits, dstOffset = IntOffset(0, strip * dot), dstSize = IntSize(digits.width * dot, digits.height * dot), filterQuality = FilterQuality.None)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = lettering.typeface }
         drawIntoCanvas { canvas ->
-            for (text in picture.texts) {
-                paint.textSize = text.size * dot
-                paint.color = picture.palette[text.level]
-                paint.textAlign = if (text.align == Align.RIGHT) Paint.Align.RIGHT else Paint.Align.LEFT
-                canvas.nativeCanvas.drawText(text.text, (text.x - picture.view.left) * dot, (text.baseline - picture.view.top + strip) * dot, paint)
+            fun write(level: (CardText) -> Int) {
+                for (text in picture.texts) {
+                    paint.textSize = text.size * dot
+                    paint.color = picture.palette[level(text)]
+                    paint.textAlign = if (text.align == Align.RIGHT) Paint.Align.RIGHT else Paint.Align.LEFT
+                    canvas.nativeCanvas.drawText(text.text, (text.x - picture.view.left) * dot, (text.baseline - picture.view.top + strip) * dot, paint)
+                }
+            }
+            write { it.level }
+            // Where the sun passes behind the letters, they turn dark.
+            for (disc in lake.discs) {
+                val (left, top) = (disc.left - picture.view.left) * dot to (disc.top - picture.view.top + strip) * dot - shift()
+                canvas.save()
+                canvas.clipPath(Path().apply { addOval(Rect(left, top, left + (disc.right - disc.left) * dot, top + (disc.bottom - disc.top) * dot)) })
+                write { 0 }
+                canvas.restore()
             }
         }
     }

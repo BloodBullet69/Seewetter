@@ -1,7 +1,7 @@
 package app.seewetter.scene
 
 /** The lake for the weather page: a [picture] of its own without the [number], which stays where it is when the lake moves up. */
-class Lake(val picture: LivingPicture, val number: Int?, private val size: DigitSize) {
+class Lake(val picture: LivingPicture, val number: Int?, private val size: DigitSize, /** Sun and moon: pushed up with the lake they pass behind the writing. */ val discs: List<Areas.Field> = emptyList()) {
     /** The number as a layer of its own while it rolls [from] another one; [roll] runs from 0 to 1. */
     fun digits(from: Int? = number, roll: Float = 1f): Levels {
         val view = picture.view
@@ -34,13 +34,14 @@ object Lakeside {
     fun of(card: Card, view: View, still: Boolean, clock: Float = card.scene.hour % 1f): Lake {
         val nothing = Levels(View(view.left, view.top, 1, 1), byteArrayOf(Levels.CLEAR))
         val size = card.scene.preferences.look.digits
-        if (!still) return LivingPicture.of(card, view, clock).run { Lake(LivingPicture(view, palette, base, parts, falling, nothing, texts), card.temperature, size) }
+        val discs = card.scene.copy(quiet = card.quiet(view)).discs().filter { it.visible > 0.5f }.map { Areas.Field(it.x - it.radius, it.y - it.radius, it.x + it.radius, it.y + it.radius) }
+        if (!still) return LivingPicture.of(card, view, clock).run { Lake(LivingPicture(view, palette, base, parts, falling, nothing, texts), card.temperature, size, discs) }
         return with(SceneRenderer) {
             val scene = card.scene.respected().copy(quiet = card.quiet(view))
             val picture = landscape(scene, view)
             val writing = Writing(card, view, picture.palette, Levels(view, picture.levels.data.copyOf()), scene.discs())
             writing.calm(picture.levels)
-            Lake(LivingPicture(view, picture.palette, picture.levels, emptyList(), emptyList(), nothing, writing.texts), card.temperature, size)
+            Lake(LivingPicture(view, picture.palette, picture.levels, emptyList(), emptyList(), nothing, writing.texts), card.temperature, size, discs)
         }
     }
 }
