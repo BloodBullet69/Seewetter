@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+*.keystore
+keystore.properties
+.idea/
+/referenz/
+/vorschau/
+/fertig/
+
+hs_err_pid*.log
+replay_pid*.log

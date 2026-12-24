@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The night of the lake from the first moment on. -->
+    <style name="Lake" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#071625</item>
+        <item name="android:windowSplashScreenBackground">#071625</item>
+    </style>
+</resources>
