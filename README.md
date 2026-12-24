@@ -1,25 +1,50 @@
-# Seewetter
+<p align="center">
+  <img src="docs/images/lake.webp" width="100%" alt="The lake in pixel art, moving through the year: spring morning, rain, rainbow, summer evening, night, Christmas and fog">
+</p>
 
-A living pixel lake for your Android home screen. It shows what the weather is like where you are: the light of the hour, clouds, rain, snow and fog, the season, the real phase of the moon, and now and then a visitor at the shore.
+<p align="center">
+  A living pixel lake for your Android home screen. It shows what the weather is like where you are.
+</p>
 
-*Seewetter* is German for "lake weather".
+<p align="center">
+  <a href="https://github.com/BloodBullet69/Seewetter/releases/latest"><b>Download for Android 16 and newer</b></a>
+</p>
 
-<!-- Screenshots go here -->
+*Seewetter* is German for "lake weather". The light of the hour, clouds, rain, snow and fog, the season and the real phase of the moon: one look at the lake, and you know.
 
-## What it does
+<p align="center">
+  <img src="docs/images/phones.png" width="100%" alt="Three phones: widgets on the home screen, the weather page with a sunny Sunday, and the settings in which every part of the widget can be tapped">
+</p>
 
-- **Widget** in any size, from just the picture to temperatures and rain hour by hour. Everything can be switched on and off.
-- **Weather page**: the lake fills the screen, with the next hours, 7 and 14 days on its dark meadow. Tap a day or an hour and the whole lake shows its weather.
-- **Life at the lake**: ducks, a heron, an owl, fireflies, shooting stars, a rainbow when sun and rain meet, a Christmas tree in December. Rare enough to be a surprise.
-- **Easy on the battery**: the widget moves only while you can see it. There is no service in the background, only a regular look at the weather.
-- **Private**: no account, no ads, no tracking. What is sent: your approximate position and what you type into the place search, to Open-Meteo; and if the widget follows you, the position to the location service of Android for the name of the place.
+## One lake, your weather
+
+<img src="docs/images/weather.png" width="100%" alt="The same lake in eight kinds of weather: clear morning, sunny noon, thunderstorm, sun after rain, sunset, fog, snow and a full moon at Christmas">
+
+- **Widget** in any size, from just the picture to temperatures and rain hour by hour.
+- **Weather page** with the next hours, 7 and 14 days. Tap a day or an hour, and the whole lake shows its weather.
+- **Yours**: tap the part of the widget that you want to change. Everything can be switched on and off.
+- **Easy on the battery**: the widget moves only while you can see it. No service runs in the background, there is only a regular look at the weather.
 - **International**: dates, clock and units follow the phone. Texts are in English and German, and [another language is one file](#another-language).
+
+<img src="docs/images/sizes.png" width="100%" alt="Five widgets of different sizes, each with the weather of another place">
+
+## Life at the lake
+
+<img src="docs/images/life.png" width="100%" alt="Details from the picture: a deer in the fog, a shooting star, ducks with ducklings, a hot-air balloon, a cat on the jetty, migrating geese, a snowman and a Christmas tree">
+
+Deer come out of the fog, ducks bring their ducklings, geese leave in autumn. There is a rainbow when sun and rain meet, and a Christmas tree in December. All of it follows from date, hour and weather, and it is rare enough to be a surprise.
 
 ## Install
 
-You need a phone with Android 16 or newer. Download the APK from the releases of this repository, open it and allow the installation. Then open Seewetter and tap **Add to home screen**.
+1. Download the APK from the [latest release](https://github.com/BloodBullet69/Seewetter/releases/latest). You need Android 16 or newer.
+2. Open it and allow the installation.
+3. Open Seewetter and tap **Add to home screen**.
 
 Eine deutsche Anleitung steht in [ANLEITUNG.md](ANLEITUNG.md).
+
+## Privacy
+
+No account, no ads, no tracking. Two things are sent to Open-Meteo: your approximate position, and what you type into the place search. If the widget follows you, Android's location service is asked for the name of the place. Everything else stays on your phone.
 
 ## Build
 
@@ -53,4 +78,6 @@ The code is under the [MIT license](LICENSE). Weather data, design and libraries
 
 ---
 
-Design inspired by [Pixel weather](https://chatcn.dev/docs/components/pixel-weather) by [Aaditya Chowdhury](https://x.com/AadiChowdhury7), who shared it for free. His [original post on X](https://x.com/AadiChowdhury7/status/2135593746108387464). Thank you!
+**Design** inspired by [Pixel weather](https://chatcn.dev/docs/components/pixel-weather) by [Aaditya Chowdhury](https://x.com/AadiChowdhury7), who shared it for free. His [original post on X](https://x.com/AadiChowdhury7/status/2135593746108387464). Thank you!
+
+**Made with AI.** Idea, decisions and testing on a real phone are by [BloodBullet69](https://github.com/BloodBullet69). The code, the texts and this page were written with Claude, an AI by Anthropic. The pictures do not come from an image generator: the code of this project draws them pixel by pixel. The code has been tested and reviewed, but as with any software, there may be mistakes. If you find one, please [open an issue](https://github.com/BloodBullet69/Seewetter/issues).
