@@ -48,6 +48,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.seewetter.scene.LivingPicture
 import app.seewetter.scene.TextSize
+import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 
 /** One question of a panel: its name, what belongs to it, and at most a line that helps. */
 @Composable
@@ -193,4 +198,20 @@ fun Aside(name: String, modifier: Modifier = Modifier, glyph: Glyph? = null, act
 ) {
     if (glyph != null) Pixels(glyph, pixel = 1.5.dp, tint = MaterialTheme.colorScheme.primary)
     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+}
+
+/** A thin bar at the right edge as long as there is more than fits: without it nobody would look for the rest. */
+@Composable
+fun Modifier.scrollbar(scroll: ScrollState): Modifier {
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    return drawWithContent {
+        drawContent()
+        val more = scroll.maxValue
+        if (more in 1 until Int.MAX_VALUE) {
+            val (wide, air) = 3.dp.toPx() to 6.dp.toPx()
+            val way = size.height - 2 * air
+            val long = (way * size.height / (size.height + more)).coerceAtLeast(28.dp.toPx())
+            drawRoundRect(ink, Offset(size.width - air - wide, air + (way - long) * scroll.value / more), Size(wide, long), CornerRadius(wide / 2))
+        }
+    }
 }

@@ -75,7 +75,7 @@ class Store(private val context: Context) {
             lettering = choice("lettering", Lettering.entries, usual.lettering),
             opensOnTap = flag("opensOnTap", usual.opensOnTap),
             preferences = Preferences(
-                choice("frequency", Frequency.entries, usual.preferences.frequency),
+                Frequency.of(text("frequency")) ?: usual.preferences.frequency,
                 prefs.getStringSet("$id.hidden", null).orEmpty().mapNotNull { name -> Feature.entries.firstOrNull { it.name == name } }.toSet(),
                 Look(
                     choice("digits", DigitSize.entries, look.digits), flag("range", look.range), flag("showPlace", look.place), flag("showCondition", look.condition),
@@ -130,7 +130,7 @@ class Store(private val context: Context) {
             putString("$id.mood", look.mood.name)
             putString("$id.contrast", look.contrast.name)
         }
-        putString("$id.frequency", settings.preferences.frequency.name)
+        putString("$id.frequency", "${settings.preferences.frequency.percent}")
         putStringSet("$id.hidden", settings.preferences.hidden.map { it.name }.toSet())
         apply()
     }

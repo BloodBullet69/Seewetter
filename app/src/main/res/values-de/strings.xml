@@ -73,7 +73,7 @@
     <string name="search_needs_net">Die Suche braucht eine Internetverbindung.</string>
     <string name="nothing_found">Keinen Ort gefunden. Ist er richtig geschrieben?</string>
     <string name="one_found">Ein Ort gefunden</string>
-    <string name="some_found">%1$s Orte gefunden</string>
+    <string name="some_found">Gefundene Orte: %1$s</string>
     <string name="place">Ort</string>
     <string name="weather_in_words">Wetter in Worten</string>
     <string name="weather_in_words_hint">Zum Beispiel „Bedeckt“</string>
@@ -95,7 +95,7 @@
     <string name="rain">Regen</string>
     <string name="rain_hint">In Litern je Quadratmeter</string>
     <string name="snow">Schnee</string>
-    <string name="snow_hint">Neuschnee in Zentimetern</string>
+    <string name="snow_hint">Neuschnee</string>
     <string name="wind">Wind</string>
     <string name="gusts_hint">Böen ab %1$s</string>
     <string name="thunderstorm">Gewitter</string>
@@ -195,11 +195,12 @@
     <string name="start_tour">Rundgang am See ansehen</string>
     <string name="tour_ten">Zehn kleine Szenen durch das Jahr. Tippe ins Bild, um weiterzugehen.</string>
     <string name="tour_some">Kleine Szenen durch das Jahr. Tippe ins Bild, um weiterzugehen.</string>
-    <string name="how_often_animals">Wie oft kommen Tiere vorbei?</string>
-    <string name="how_often_animals_hint">Auch bei „Normal“ ist der See meistens ruhig.</string>
+    <string name="how_often_animals">Wie oft ist etwas los?</string>
+    <string name="how_often_animals_hint">Bei 100 % ist fast immer etwas los. Jahreszeit, Uhrzeit und Wetter entscheiden weiter, wer kommen kann.</string>
     <string name="never">Nie</string>
     <string name="rare">Selten</string>
     <string name="often">Oft</string>
+    <string name="very_often">Sehr oft</string>
     <string name="switch_on_hint">Was du einschaltest, zeigt sich gleich oben im Bild.</string>
     <string name="too_small_strip">Dieses Widget ist zu klein für die Leiste</string>
     <string name="make_larger">Halte es auf dem Startbildschirm gedrückt und zieh es am Rand größer.</string>
@@ -268,8 +269,8 @@
     <string name="everything">Alles</string>
     <string name="everything_told">Dazu Temperaturen und Regen Stunde für Stunde</string>
     <string name="how_much">Wie viel möchtest du sehen?</string>
-    <string name="rain_is_example">"Der Regen im Bild ist nur ein Beispiel. "</string>
-    <string name="rest_stays">. Farben und Schrift bleiben, wie sie sind.</string>
+    <string name="rain_is_example">Der Regen im Bild ist nur ein Beispiel.</string>
+    <string name="rest_stays">Farben und Schrift bleiben, wie sie sind.</string>
     <string name="own_mix">Im Moment hast du deine eigene Mischung. Farben und Schrift bleiben, wie sie sind.</string>
     <string name="real">Echt</string>
     <string name="clear">Klar</string>
@@ -288,14 +289,14 @@
     <string name="last_fetched">Zuletzt geholt: %1$s</string>
     <string name="no_data_yet">Noch keine Daten</string>
     <string name="update_now">Jetzt aktualisieren</string>
-    <string name="if_stuck">"Bleibt das Widget einmal stehen: Handy-Einstellungen > "</string>
+    <string name="if_stuck">Bleibt das Widget einmal stehen: Handy-Einstellungen ></string>
     <string name="stuck_samsung">Akku > Grenzen der Hintergrundnutzung > Nie schlafende Apps > Seewetter.</string>
     <string name="stuck_other">Apps > Seewetter > Akkunutzung > Nicht eingeschränkt.</string>
     <string name="who_predicts">Wer sagt das Wetter vorher?</string>
     <string name="for_all_widgets">Gilt für alle Widgets.</string>
     <string name="how_often_fetched">Wie oft wird es geholt?</string>
     <string name="how_often_fetched_hint">Wenn du die App öffnest, kommt neues Wetter sofort. Seltener spart ein wenig Akku.</string>
-    <string name="also_looks_for_you">" Dabei schaut die App auch nach deinem Ort."</string>
+    <string name="also_looks_for_you">Dabei schaut die App auch nach deinem Ort.</string>
     <string name="minutes_30">30 Min.</string>
     <string name="hour_1">1 Std.</string>
     <string name="hours_3">3 Std.</string>
@@ -388,7 +389,7 @@
     <string name="tap_to_change">Tippe an, was du ändern möchtest</string>
     <string name="for_whole_widget">Für das ganze Widget</string>
     <string name="close">Schließen</string>
-    <string name="switched_off">, ausgeschaltet</string>
+    <string name="switched_off">ausgeschaltet</string>
 
     <!-- What picture and forecast say, see Word in the scene module. -->
     <string name="word_now">jetzt</string>

@@ -19,6 +19,7 @@ class Wildlife(private val state: SceneState) {
     private val open = state.ice < 0.15f
     private val likes = state.preferences
     private val often = likes.frequency.factor
+    private val keen = if (often > 2.3f && often < 40f) minOf(often / 2.2f, 1.6f) else 1f
     private val calm = weather.thunder < 0.1f && state.breeze < 0.65f
 
     /**
@@ -68,7 +69,8 @@ class Wildlife(private val state: SceneState) {
         val present = guests.filter {
             val visit = Math.floorDiv(minute + it.ordinal * 7, it.minutes)
             Noise.hash(visit, it.ordinal, 930) < VISITED * often * it.weight / weights
-        }
+            // Where many want to come, not always the same ones may.
+        }.let { all -> if (all.size <= 3) all else all.sortedBy { Noise.hash(Math.floorDiv(minute + it.ordinal * 7, it.minutes), it.ordinal, 931) } }
         // Some do not go together: deer are shy, and the air belongs to one flock at a time.
         present.filterIndexed { i, one -> present.take(i).none { setOf(it, one) in APART } }.take(3).toSet()
     }
@@ -92,11 +94,12 @@ class Wildlife(private val state: SceneState) {
         // Fish rise after insects: at dusk and dawn, in the warm half of the year, hardly ever in a downpour.
         Moment.FISH -> if (!open || weather.rain > 0.6f || !likes.shows(Feature.FISH)) 0f else (0.04f + 0.23f * maxOf(dawn, dusk)) * lerp(0.25f, 1f, smooth(4f, 14f, t)) * often
         Moment.SHOOTING_STAR -> if (night && clear && likes.shows(Feature.SHOOTING_STARS)) (0.09f * often * Almanac.meteors(state.date)).coerceAtMost(0.8f) else 0f
-        Moment.PLANE -> if (Visitor.PLANE in visitors) 0.6f else 0f
-        Moment.SATELLITE -> if (Visitor.SATELLITE in visitors) 0.6f else 0f
-        Moment.GEESE -> if (Visitor.GEESE in visitors) 0.6f else 0f
-        Moment.OWL -> if (Visitor.OWL in visitors) 0.5f else 0f
-        Moment.DRAGONFLY -> if (Visitor.DRAGONFLY in visitors) 0.6f else 0f
+        // Those who are here show themselves the more willingly.
+        Moment.PLANE -> if (Visitor.PLANE in visitors) 0.6f * keen else 0f
+        Moment.SATELLITE -> if (Visitor.SATELLITE in visitors) 0.6f * keen else 0f
+        Moment.GEESE -> if (Visitor.GEESE in visitors) 0.6f * keen else 0f
+        Moment.OWL -> if (Visitor.OWL in visitors) 0.5f * keen else 0f
+        Moment.DRAGONFLY -> if (Visitor.DRAGONFLY in visitors) 0.6f * keen else 0f
     }
 
     fun now(moment: Moment, tick: Int = state.tick): Occurrence? {

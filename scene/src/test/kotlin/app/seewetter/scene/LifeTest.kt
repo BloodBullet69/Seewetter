@@ -76,7 +76,11 @@ class LifeTest {
         println("GLANCES " + seen.entries.sortedByDescending { it.value }.joinToString { "${it.key} ${share(it.value)}" })
         assertTrue(crowd[0] > total * 0.7f && crowd[2] in total / 200..total / 20 && crowd[3] < total / 200)
         for (v in Wildlife.Visitor.entries) assertTrue((seen[v] ?: 0) in 1..total / 10, "$v ${seen[v]}")
-        for (f in listOf(Frequency.NEVER, Frequency.RARE, Frequency.OFTEN)) { var calm = 0; walk(f) { if (it.isEmpty()) calm++ }; println("GLANCES calm when $f: ${share(calm)}"); if (f == Frequency.NEVER) assertEquals(total, calm) }
+        // Every step of the slider brings more life, and its end keeps its word.
+        val calm = (0..100 step 20).map { percent -> var none = 0; val met = mutableSetOf<Wildlife.Visitor>(); walk(Frequency(percent)) { if (it.isEmpty()) none++; met += it }; println("GLANCES calm at $percent%: ${share(none)}, ${met.size} kinds"); none.toFloat() / total }
+        assertEquals(1f, calm.first())
+        assertTrue(calm.zipWithNext().all { (less, more) -> more < less - 0.05f }, "$calm")
+        assertTrue(calm.last() < 0.12f, "$calm")
     }
 
     @Test
@@ -173,4 +177,9 @@ class LifeTest {
         assertNotNull(SceneState(1f).discs().firstOrNull { it.moon })
     }
 
+    @Test
+    fun `settings of older versions keep their meaning`() {
+        assertEquals(listOf(0f, 0.4545f, 1f, 2.2f), listOf("NEVER", "RARE", "NORMAL", "OFTEN").map { Math.round(checkNotNull(Frequency.of(it)).factor * 10000) / 10000f })
+        assertEquals(Frequency(75), Frequency.of("75")); assertEquals(Frequency(100), Frequency.of("900")); assertNull(Frequency.of("SOMETIMES")); assertNull(Frequency.of(null))
+    }
 }

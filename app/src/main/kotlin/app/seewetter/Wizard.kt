@@ -116,7 +116,8 @@ private fun Sheet(lake: @Composable (Modifier) -> Unit, share: Float, act: @Comp
     @Composable
     fun Words(modifier: Modifier, sides: WindowInsetsSides) = BoxWithConstraints(modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides))) {
         val room = maxHeight
-        Column(Modifier.align(Alignment.TopCenter).widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = room).padding(horizontal = 24.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        val scroll = rememberScrollState()
+        Column(Modifier.align(Alignment.TopCenter).widthIn(max = 560.dp).fillMaxWidth().scrollbar(scroll).verticalScroll(scroll).heightIn(min = room).padding(horizontal = 24.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
             Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = act)
         }

@@ -112,6 +112,10 @@ import android.app.LocaleManager
 import app.seewetter.scene.RainUnit
 import app.seewetter.scene.SnowUnit
 import app.seewetter.scene.WindUnit
+import android.app.LocaleConfig
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.mutableFloatStateOf
 
 // ---- Samples ---------------------------------------------------------------------------------------------------------
 
@@ -444,11 +448,20 @@ private fun Life(session: Session, touring: Boolean, meet: (List<Stop>) -> Unit)
         Aside(if (touring) say(R.string.end_tour) else say(R.string.start_tour), glyph = if (touring) Glyph.CLOSE else Glyph.SCENE) { meet(if (touring) emptyList() else all) }
         if (touring) Hint(say(R.string.tour_ten).takeIf { all.size == 10 } ?: say(R.string.tour_some))
     }
-    Question(say(R.string.how_often_animals), hint = say(R.string.how_often_animals_hint)) {
-        Choice(listOf(Frequency.NEVER to say(R.string.never), Frequency.RARE to say(R.string.rare), Frequency.NORMAL to say(R.string.normal), Frequency.OFTEN to say(R.string.often)), preferences.frequency) { session.preferences { copy(frequency = it) } }
-    }
+    Question(say(R.string.how_often_animals), hint = say(R.string.how_often_animals_hint)) { Often(preferences.frequency) { session.preferences { copy(frequency = it) } } }
     for ((name, features) in groups) Question(name, hint = if (name == groups.first().first) say(R.string.switch_on_hint) else null) { Chips(features, preferences::shows) { feature, on -> session.preferences { copy(hidden = if (on) hidden - feature else hidden + feature) }; meet(if (on) listOf(Stop.Near(feature)) else emptyList()) } }
     Reset(session) { copy(preferences = Preferences(look = preferences.look)) }
+}
+
+/** From never to very often; the choice counts when the finger lets go. */
+@Composable
+private fun Often(chosen: Frequency, choose: (Frequency) -> Unit) {
+    var at by remember(chosen) { mutableFloatStateOf(chosen.percent.toFloat()) }
+    val percent = Math.round(at / 5f) * 5
+    val word = when { percent == 0 -> say(R.string.never); percent <= 30 -> say(R.string.rare); percent <= 50 -> say(R.string.normal); percent <= 75 -> say(R.string.often); else -> say(R.string.very_often) }
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(word, style = MaterialTheme.typography.titleMedium); Text("$percent %", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    val name = say(R.string.how_often_animals)
+    Slider(at, { at = it }, Modifier.fillMaxWidth().semantics { contentDescription = name; stateDescription = "$word, $percent %" }, valueRange = 0f..100f, onValueChangeFinished = { choose(Frequency(percent)) })
 }
 
 // ---- Strip -----------------------------------------------------------------------------------------------------------
@@ -581,7 +594,7 @@ fun AmountCards(session: Session) {
 }
 
 @Composable
-fun LooksPanel(session: Session, shot: Shot?) = Question(say(R.string.how_much), hint = (if (shot?.invented == true) say(R.string.rain_is_example) else "") + (Amount.entries.firstOrNull { it.dress(session.settings.preferences.look) == session.settings.preferences.look }?.told?.plus(say(R.string.rest_stays)) ?: say(R.string.own_mix))) { Amounts(session) }
+fun LooksPanel(session: Session, shot: Shot?) = Question(say(R.string.how_much), hint = (if (shot?.invented == true) say(R.string.rain_is_example) + " " else "") + (Amount.entries.firstOrNull { it.dress(session.settings.preferences.look) == session.settings.preferences.look }?.told?.plus(". " + say(R.string.rest_stays)) ?: say(R.string.own_mix))) { Amounts(session) }
 
 // ---- Trying out ------------------------------------------------------------------------------------------------------
 
@@ -631,11 +644,10 @@ fun MorePanel(session: Session, widgets: List<Int>, add: () -> Boolean, guide: (
         Text(if (session.busy) say(R.string.being_fetched) else fetched?.let { say(R.string.last_fetched, dated(it, settings.preferences.look.clock)) } ?: say(R.string.no_data_yet), style = MaterialTheme.typography.bodyLarge)
         session.problem?.let { Problem(it) }
         if (settings.place != null || settings.follow) Aside(say(R.string.update_now)) { if (!session.busy) session.refresh(force = true) }
-        Hint(say(R.string.if_stuck) + if (android.os.Build.MANUFACTURER.equals("samsung", true)) say(R.string.stuck_samsung) else say(R.string.stuck_other))
+        Hint(say(R.string.if_stuck) + " " + if (android.os.Build.MANUFACTURER.equals("samsung", true)) say(R.string.stuck_samsung) else say(R.string.stuck_other))
     }
     Question(say(R.string.language), hint = say(R.string.language_hint)) {
-        // Each language calls itself by its own name.
-        Choice(listOf(null to say(R.string.as_phone), "de" to "Deutsch", "en" to "English"), context.getSystemService(LocaleManager::class.java).applicationLocales.let { if (it.isEmpty) null else it[0].language }) { session.speak(it) }
+        Languages(context.getSystemService(LocaleManager::class.java).applicationLocales.let { if (it.isEmpty) null else it[0].language }) { session.speak(it) }
     }
     Question(say(R.string.units), hint = say(R.string.for_all_widgets)) {
         val seen = remember(session.news, settings.fahrenheit) { Triple(Tongue.rain, Tongue.snow, Tongue.wind) }
@@ -652,7 +664,7 @@ fun MorePanel(session: Session, widgets: List<Int>, add: () -> Boolean, guide: (
     Question(say(R.string.who_predicts), hint = say(R.string.for_all_widgets)) {
         Voices(session.source) { session.ask(it) }
     }
-    Question(say(R.string.how_often_fetched), hint = say(R.string.how_often_fetched_hint) + if (settings.follow) say(R.string.also_looks_for_you) else "") {
+    Question(say(R.string.how_often_fetched), hint = say(R.string.how_often_fetched_hint) + if (settings.follow) " " + say(R.string.also_looks_for_you) else "") {
         Choice(listOf(Rhythm.HALF_HOUR to say(R.string.minutes_30), Rhythm.HOUR to say(R.string.hour_1), Rhythm.THREE_HOURS to say(R.string.hours_3), Rhythm.SIX_HOURS to say(R.string.hours_6)), session.rhythm) { session.fetchEvery(it) }
     }
     Question(say(R.string.widgets)) {
@@ -674,6 +686,25 @@ fun MorePanel(session: Session, widgets: List<Int>, add: () -> Boolean, guide: (
     Aside(say(R.string.data_by)) { context.visit(OPEN_METEO) }
     Aside(say(R.string.design_by)) { context.visit(PIXEL_WEATHER) }
     Hint(say(R.string.about, remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.orEmpty()))
+}
+
+/** Every language for which there is a file of texts; each calls itself by its own name. */
+@Composable
+private fun Languages(chosen: String?, choose: (String?) -> Unit) {
+    val context = LocalContext.current
+    val all = remember { LocaleConfig(context).supportedLocales?.let { all -> List(all.size()) { all[it] } }.orEmpty().distinctBy { it.language }.map { it.language to it.getDisplayLanguage(it).replaceFirstChar { c -> c.titlecase(it) } }.sortedBy { it.second } }
+    val options = listOf(null to say(R.string.as_phone)) + all
+    var open by remember { mutableStateOf(false) }
+    Aside(options.firstOrNull { it.first == chosen }?.second ?: options.first().second) { open = true }
+    if (open) AlertDialog({ open = false }, title = { Text(say(R.string.language)) }, confirmButton = {}, dismissButton = { TextButton({ open = false }) { Text(say(R.string.cancel)) } }, text = {
+        val scroll = rememberScrollState()
+        Column(Modifier.scrollbar(scroll).verticalScroll(scroll).selectableGroup()) {
+            for ((language, name) in options) Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).selectable(language == chosen, role = Role.RadioButton) { open = false; choose(language) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Pixels(Glyph.CHECK, tint = if (language == chosen) MaterialTheme.colorScheme.primary else Color.Transparent)
+                Text(name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    })
 }
 
 /** The weather services, one below the other, each with a line about it. */

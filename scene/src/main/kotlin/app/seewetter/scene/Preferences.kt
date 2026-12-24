@@ -1,5 +1,7 @@
 package app.seewetter.scene
 
+import kotlin.math.pow
+
 /** Things in the picture that can be switched off one by one. Weather itself always shows. */
 enum class Feature {
     BIRDS, DUCKS, HERON, FISH, DEER, OWL, CAT, BATS, BUTTERFLIES, FIREFLIES, GEESE,
@@ -8,8 +10,37 @@ enum class Feature {
     FESTIVE, HOLIDAY_NAMES,
 }
 
-/** How often animals and other rare sights turn up. [ALWAYS] is only for the tour, where whatever may be there is there. */
-enum class Frequency(internal val factor: Float) { NEVER(0f), RARE(0.45f), NORMAL(1f), OFTEN(2.2f), ALWAYS(40f) }
+/**
+ * How often animals and other rare sights turn up, in percent. Every twenty percent more than double it: at 40 the lake
+ * is calm most of the time, at 100 hardly ever.
+ */
+@JvmInline
+value class Frequency(val percent: Int) {
+    internal val factor: Float get() = when {
+        percent > 100 -> 40f
+        percent >= 20 -> 2.2f.pow((percent - 40) / 20f)
+        else -> 2.2f.pow(-1) * percent.coerceAtLeast(0) / 20f
+    }
+
+    companion object {
+        val NEVER = Frequency(0)
+        val RARE = Frequency(20)
+        val NORMAL = Frequency(40)
+        val OFTEN = Frequency(60)
+
+        /** Only for the tour, where whatever may be there is there. */
+        val ALWAYS = Frequency(1000)
+
+        /** A number, or one of the four words of versions before 1.7. */
+        fun of(stored: String?): Frequency? = when (stored) {
+            "NEVER" -> NEVER
+            "RARE" -> RARE
+            "NORMAL" -> NORMAL
+            "OFTEN" -> OFTEN
+            else -> stored?.toIntOrNull()?.let { Frequency(it.coerceIn(0, 100)) }
+        }
+    }
+}
 
 enum class DigitSize { LARGE, SMALL, NONE }
 

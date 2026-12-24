@@ -312,7 +312,8 @@ private fun Top(session: Session, widgets: List<Int>, change: (Int) -> Unit, don
 private fun Overview(session: Session, open: (Page) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val high = maxHeight
     val large = LocalDensity.current.fontScale > 1.35f || maxWidth < 340.dp
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = high).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp), verticalArrangement = Arrangement.SpaceBetween) {
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxWidth().scrollbar(scroll).verticalScroll(scroll).heightIn(min = high).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp), verticalArrangement = Arrangement.SpaceBetween) {
     val lost = session.settings.follow && !Locator.allowed(LocalContext.current) && session.news >= 0
     val told = session.problem ?: if (lost) say(R.string.location_not_allowed) else null
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -350,7 +351,7 @@ private fun Panel(page: Page, close: () -> Unit, content: @Composable () -> Unit
     }
     key(page) {
         val scroll = rememberScrollState()
-        Column(Modifier.weight(1f).fading(scroll).verticalScroll(scroll).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) { content(); Spacer(Modifier.height(8.dp)) }
+        Column(Modifier.weight(1f).scrollbar(scroll).fading(scroll).verticalScroll(scroll).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) { content(); Spacer(Modifier.height(8.dp)) }
     }
 }
 
@@ -384,7 +385,7 @@ private fun Parts(session: Session, page: Page?, open: (Page) -> Unit) {
                 val on = page?.area == area
                 val ink = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                 Column(
-                    Modifier.weight(1f).heightIn(min = 60.dp).clip(RoundedCornerShape(16.dp)).selectable(on, role = Role.Tab) { open(Page.of(area)) }.semantics(mergeDescendants = true) { contentDescription = area.title + if (off(area)) say(R.string.switched_off) else "" },
+                    Modifier.weight(1f).heightIn(min = 60.dp).clip(RoundedCornerShape(16.dp)).selectable(on, role = Role.Tab) { open(Page.of(area)) }.semantics(mergeDescendants = true) { contentDescription = area.title + if (off(area)) ", " + say(R.string.switched_off) else "" },
                     Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent).padding(horizontal = 13.dp, vertical = 5.dp).height(20.dp), contentAlignment = Alignment.Center) {
