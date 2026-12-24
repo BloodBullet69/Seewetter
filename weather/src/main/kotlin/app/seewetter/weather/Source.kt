@@ -10,7 +10,7 @@ enum class Source(internal val services: List<String>) {
 
     /**
      * The mean of the temperatures, and rain when most of them see it. Held against two months of measurements at 14
-     * stations of the DWD, this was closer than any of the three alone: see docs/wetterquellen.md.
+     * stations of the DWD, this was closer than any of the three alone: see docs/weather-sources.md.
      */
     TOGETHER(listOf("icon_seamless", "ecmwf_ifs", "ukmo_seamless"));
 

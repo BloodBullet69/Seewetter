@@ -13,6 +13,8 @@
     <string name="no_connection">No connection to the weather service.</string>
     <string name="adjust">Customize</string>
     <string name="today">Today</string>
+    <!-- The same above a narrow column: about 7 letters. -->
+    <string name="today_short">Today</string>
     <string name="at_night">%1$s at night</string>
     <string name="highest">high</string>
     <string name="lowest">low</string>
@@ -263,7 +265,7 @@
     <string name="amount_size">Size of the amount</string>
     <string name="amount">Amount</string>
     <string name="amount_color">Color of the amount</string>
-    <string name="amount_hint">How much falls on every square metre.</string>
+    <string name="amount_hint">How much falls on every square meter.</string>
     <string name="bright">Bright</string>
     <string name="white">White</string>
     <string name="muted">Muted</string>

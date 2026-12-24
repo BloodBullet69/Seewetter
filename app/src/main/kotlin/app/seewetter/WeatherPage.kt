@@ -130,7 +130,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
-/** The weather part of the app counts for itself while it grows; see docs/wetterseite.md. */
+/** The weather part of the app counts for itself while it grows; see docs/weather-page.md. */
 const val WEATHER_VERSION = "0.3"
 
 /** Seconds after which the weather is fetched again. */
@@ -653,7 +653,7 @@ private fun Days(days: List<DayGlance>, chosen: LocalDate?, today: LocalDate, do
             val said = listOfNotNull(if (day.date == today) say(R.string.today) else null, shaped("EEEEdMMMM", day.date), day.sky, say(R.string.said_range, shown(day.low), shown(day.high)), named(day).ifEmpty { null }).joinToString()
             Column(Modifier.width(pitch).drawBehind { if (i > 0) fence(day.date.dayOfWeek == firstDay, dot, palette) }.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { choose(day.date) }.clearAndSetSemantics { contentDescription = said; selected = picked }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.height(with(density) { names.toDp() }), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Small(if (day.date == today) say(R.string.today) else day.date.short(), colour, picked)
+                    Small(if (day.date == today) say(R.string.today_short) else day.date.short(), colour, picked)
                     Small("${day.date.dayOfMonth}", colour, picked, 12.5f)
                 }
                 Column(Modifier.height(with(density) { field.toDp() }), horizontalAlignment = Alignment.CenterHorizontally) {

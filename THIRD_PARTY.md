@@ -10,7 +10,7 @@ The look of the lake, its colors and the bars of the day are inspired by [Pixel 
 
 [Weather data by Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app fetches it on the phone and changes it: values are rounded, converted, summed up over hours and days, put into words and, if chosen, averaged over several services.
 
-The free API of Open-Meteo is for **non-commercial use only**, with a limit of calls per day. Whoever wants to earn money with a version of this app, with subscriptions or advertising for example, needs [a plan of theirs](https://open-meteo.com/en/pricing). See their [terms](https://open-meteo.com/en/terms) and [licence](https://open-meteo.com/en/licence).
+The free API of Open-Meteo is for **non-commercial use only**, with a limit of calls per day. If you want to earn money with a version of this app, for example with subscriptions or ads, you need [a plan of theirs](https://open-meteo.com/en/pricing). See their [terms](https://open-meteo.com/en/terms) and [license](https://open-meteo.com/en/licence).
 
 Open-Meteo builds on open data of the national weather services. Those that can be chosen in the app:
 

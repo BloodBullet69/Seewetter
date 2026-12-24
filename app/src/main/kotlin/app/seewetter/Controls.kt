@@ -203,7 +203,7 @@ fun Aside(name: String, modifier: Modifier = Modifier, glyph: Glyph? = null, act
 /** A thin bar at the right edge as long as there is more than fits: without it nobody would look for the rest. */
 @Composable
 fun Modifier.scrollbar(scroll: ScrollState): Modifier {
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
     return drawWithContent {
         drawContent()
         val more = scroll.maxValue

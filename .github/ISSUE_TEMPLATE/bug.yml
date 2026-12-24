@@ -1,0 +1,30 @@
+name: Something does not work
+description: The widget, the weather or the settings behave oddly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot says a lot. You can write in English or German.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Galaxy S26, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Seewetter
+      description: At the bottom of Customize > More settings
+      placeholder: "1.7"
+    validations:
+      required: true
+  - type: input
+    id: more
+    attributes:
+      label: Home screen app and size of the widget, if it is about the widget

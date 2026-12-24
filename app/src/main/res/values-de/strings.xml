@@ -8,6 +8,7 @@
     <string name="no_connection">Keine Verbindung zum Wetterdienst.</string>
     <string name="adjust">Einstellen</string>
     <string name="today">Heute</string>
+    <string name="today_short">Heute</string>
     <string name="at_night">nachts %1$s</string>
     <string name="highest">höchstens</string>
     <string name="lowest">mindestens</string>
@@ -93,7 +94,7 @@
     <string name="left">Links</string>
     <string name="below_number">Unter der Zahl</string>
     <string name="rain">Regen</string>
-    <string name="rain_hint">In Litern je Quadratmeter</string>
+    <string name="rain_hint">Erwartete Menge</string>
     <string name="snow">Schnee</string>
     <string name="snow_hint">Neuschnee</string>
     <string name="wind">Wind</string>
@@ -255,10 +256,10 @@
     <string name="gap">Abstand zu den Uhrzeiten</string>
     <string name="narrow">Eng</string>
     <string name="wide">Weit</string>
-    <string name="amount_size">Größe der Literzahl</string>
-    <string name="amount">Literzahl</string>
-    <string name="amount_color">Farbe der Literzahl</string>
-    <string name="amount_hint">1 L ist ein Liter auf jeden Quadratmeter.</string>
+    <string name="amount_size">Größe der Menge</string>
+    <string name="amount">Menge</string>
+    <string name="amount_color">Farbe der Menge</string>
+    <string name="amount_hint">So viel fällt auf jeden Quadratmeter.</string>
     <string name="bright">Hell</string>
     <string name="white">Weiß</string>
     <string name="muted">Gedämpft</string>

@@ -1,0 +1,10 @@
+name: Idea or translation
+description: Something you miss, or words that sound wrong in your language
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: For translations, please name the language, the text as it is, and how it should read. You can write in English or German.
+    validations:
+      required: true

@@ -24,9 +24,9 @@ https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
 
 - **Widget** in any size, from just the picture to temperatures and rain hour by hour.
 - **Weather page** with the next hours, 7 and 14 days. Tap a day or an hour, and the whole lake shows its weather.
-- **Yours**: tap the part of the widget that you want to change. Everything can be switched on and off.
+- **Yours**: tap the widget to open the app, choose **Customize**, then tap the part you want to change. Everything can be switched on and off, and a slider says how lively the lake is.
 - **Easy on the battery**: the widget moves only while you can see it. No service runs in the background, and you choose how often the weather is fetched.
-- **International**: language, clock and units follow the phone, or you choose them yourself. Texts are in English and German, and [another language is one file](#another-language).
+- **International**: English, German, Spanish, French, Italian, Portuguese, Dutch and Polish. Language, clock and units follow the phone, or you choose them yourself.
 
 <img src="docs/images/sizes.png" width="100%" alt="Five widgets of different sizes, each with the weather of another place">
 
@@ -38,17 +38,25 @@ Deer come out of the fog, ducks bring their ducklings, geese leave in autumn. Th
 
 ## Install
 
-1. Download the APK from the [latest release](https://github.com/BloodBullet69/Seewetter/releases/latest). You need Android 16 or newer.
-2. Open it and allow the installation. If a Samsung phone blocks it, turn off *Auto Blocker* in the security settings, install, then turn it on again.
-3. Open Seewetter and tap **Add to home screen**.
+1. On your phone, open the [latest release](https://github.com/BloodBullet69/Seewetter/releases/latest), scroll to **Assets** and tap the file ending in **.apk** (not "Source code"). You need Android 16 or newer.
+2. Open the downloaded file. If the phone says that it cannot install unknown apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**. If a Samsung phone stops it with *Auto Blocker*, turn that off under Settings > Security and privacy, install, then turn it on again.
+3. Open Seewetter, tap **Add to home screen** and answer three short questions.
 
-Eine deutsche Anleitung steht in [ANLEITUNG.md](ANLEITUNG.md).
+**Update:** Seewetter does not update itself. Download the new APK and open it; widgets and settings stay.
+
+**The widget stopped updating?** On Samsung: Settings > Battery > Background usage limits > Never sleeping apps > add Seewetter. **Anything else:** please [open an issue](https://github.com/BloodBullet69/Seewetter/issues/new/choose).
+
+Deutsche Anleitung: [ANLEITUNG.md](ANLEITUNG.md)
 
 ## Privacy
 
 No account, no ads, no tracking. Two things are sent to Open-Meteo: your approximate position, and what you type into the place search. If the widget follows you, Android's location service is asked for the name of the place. Everything else stays on your phone.
 
-## Build
+**Permissions:** *Location* (approximate, optional) for the weather where you are; you can choose a place by name instead. *Allow all the time* only if the widget should follow you while the app is closed. *Internet* to fetch the weather. *Alarms* so that the picture keeps up with the clock; they never wake the phone.
+
+## For developers
+
+### Build
 
 You need JDK 17 and the Android SDK. Put its path into `local.properties` (`sdk.dir=...`) or set `ANDROID_HOME`.
 
@@ -57,7 +65,7 @@ You need JDK 17 and the Android SDK. Put its path into `local.properties` (`sdk.
 ./gradlew :app:assembleRelease -Pdesk
 ```
 
-`-Pdesk` signs with the debug key of your computer. Without it the APK is unsigned.
+`-Pdesk` signs with the debug key of your computer; without it the APK is unsigned. You find it in `app/build/outputs/apk/release/`. Android will not install it over the released app, because the signature differs: uninstall that one first.
 
 | Module | What it is |
 |---|---|
@@ -66,11 +74,13 @@ You need JDK 17 and the Android SDK. Put its path into `local.properties` (`sdk.
 | `app` | The widget, the weather page and the settings. The widget is a Remote Compose document that the launcher plays by itself. |
 | `preview` | Renders pictures on the computer: `./gradlew :preview:installDist`, then `preview/build/install/preview/bin/preview <folder> [scale] [widget]`. |
 
-How the lake decides what to show, and what has been measured, is written down in [docs](docs) (in German).
+How the lake decides what to show is written down in [docs/scene.md](docs/scene.md), the rest in [docs](docs): [weather page](docs/weather-page.md), [weather sources](docs/weather-sources.md) compared with measurements, and [notes on the widget](docs/widget-notes.md) in Remote Compose. How to help: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Another language
+### Another language
 
-Copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-es` for Spanish, for example) and translate it. That is all; days, dates, numbers and units already speak every language. Contributions are welcome.
+Copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-sv` for Swedish, for example) and translate it; the app then offers the language by itself. Right-to-left and non-Latin scripts have not been tested yet.
+
+All languages but German were translated with AI. If something sounds odd in yours, corrections are very welcome.
 
 ## License
 
@@ -80,6 +90,6 @@ The code is under the [MIT license](LICENSE). Weather data, design and libraries
 
 ---
 
-**Design** inspired by [Pixel weather](https://chatcn.dev/docs/components/pixel-weather) by [Aaditya Chowdhury](https://x.com/AadiChowdhury7), who shared it for free. Here is his [original post on X](https://x.com/AadiChowdhury7/status/2135593746108387464). Thank you!
+**Design** inspired by [Pixel weather](https://chatcn.dev/docs/components/pixel-weather) by [Aaditya Chowdhury](https://x.com/AadiChowdhury7). Here is his [original post on X](https://x.com/AadiChowdhury7/status/2135593746108387464). Thank you!
 
-**Made with AI.** [BloodBullet69](https://github.com/BloodBullet69) had the idea, made the decisions and tried it all on a real phone. The code, the texts and this page were written with Claude, an AI by Anthropic. The pictures do not come from an image generator: the code of this project draws them pixel by pixel. There may still be mistakes. If you find one, please [open an issue](https://github.com/BloodBullet69/Seewetter/issues).
+**Made with AI.** [BloodBullet69](https://github.com/BloodBullet69) had the idea, made the decisions and tried it all on a real phone. The code, the texts and this page were written with Claude, an AI by Anthropic. The pictures do not come from an image generator: the code of this project draws them pixel by pixel. There may still be mistakes. If you find one, please [open an issue](https://github.com/BloodBullet69/Seewetter/issues/new/choose).
