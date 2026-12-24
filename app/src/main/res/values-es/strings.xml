@@ -197,7 +197,7 @@
     <string name="tour_ten">Diez pequeñas escenas a lo largo del año. Toca la imagen para seguir.</string>
     <string name="tour_some">Pequeñas escenas a lo largo del año. Toca la imagen para seguir.</string>
     <string name="how_often_animals">¿Cada cuánto pasa algo?</string>
-    <string name="how_often_animals_hint">Al 100 % casi siempre hay alguien por ahí. La estación, la hora y el tiempo siguen decidiendo quién puede venir.</string>
+    <string name="how_often_animals_hint">Con qué frecuencia ves animales y pequeños sucesos en el lago, por ejemplo patos, un ciervo, un globo o una estrella fugaz. Al 0 % no aparece nada de esto; al 100 % casi siempre hay algo que ver. La estación, la hora y el tiempo siguen decidiendo qué puede aparecer.</string>
     <string name="never">Nunca</string>
     <string name="rare">Rara vez</string>
     <string name="often">A menudo</string>
@@ -394,7 +394,7 @@
 
     <string name="word_now">ahora</string>
     <string name="word_feels">Sensación %1$s°</string>
-    <string name="word_from">desde %1$s</string>
+    <string name="word_from">a las %1$s</string>
     <string name="word_until">hasta %1$s</string>
     <string name="word_litre">L</string>
     <string name="word_litres">litros</string>

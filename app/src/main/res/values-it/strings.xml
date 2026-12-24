@@ -197,7 +197,7 @@
     <string name="tour_ten">Dieci piccole scene nel corso dell’anno. Tocca l’immagine per continuare.</string>
     <string name="tour_some">Piccole scene nel corso dell’anno. Tocca l’immagine per continuare.</string>
     <string name="how_often_animals">Quanto spesso succede qualcosa?</string>
-    <string name="how_often_animals_hint">Al 100% c’è quasi sempre qualcuno in giro. Stagione, ora e meteo decidono comunque chi può arrivare.</string>
+    <string name="how_often_animals_hint">Quanto spesso vedi animali e piccoli eventi sul lago, per esempio anatre, un cervo, una mongolfiera o una stella cadente. Allo 0% non compare nulla di tutto questo, al 100% c’è quasi sempre qualcosa da vedere. Stagione, ora e meteo decidono comunque che cosa può comparire.</string>
     <string name="never">Mai</string>
     <string name="rare">Di rado</string>
     <string name="often">Spesso</string>
@@ -426,7 +426,7 @@
     <string name="word_new_year">Capodanno</string>
     <string name="word_halloween">Halloween</string>
     <string name="word_saint_nicholas">San Nicola</string>
-    <string name="word_christmas_eve">Vigilia di Natale</string>
+    <string name="word_christmas_eve">Vigilia</string>
     <string name="word_christmas">Natale</string>
     <string name="word_new_years_eve">San Silvestro</string>
     <string name="word_easter">Pasqua</string>

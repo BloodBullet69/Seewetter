@@ -197,7 +197,7 @@
     <string name="tour_ten">Dix petites scènes au fil de l’année. Touche l’image pour continuer.</string>
     <string name="tour_some">De petites scènes au fil de l’année. Touche l’image pour continuer.</string>
     <string name="how_often_animals">Y a-t-il souvent de l’animation\u00A0?</string>
-    <string name="how_often_animals_hint">À 100\u00A0%, il y a presque toujours quelqu’un. La saison, l’heure et la météo décident quand même qui peut venir.</string>
+    <string name="how_often_animals_hint">À quelle fréquence tu vois des animaux et de petits événements au bord du lac, par exemple des canards, un cerf, une montgolfière ou une étoile filante. À 0\u00A0%, rien de tout cela n’apparaît\u00A0; à 100\u00A0%, il y a presque toujours quelque chose à voir. La saison, l’heure et la météo décident quand même de ce qui peut apparaître.</string>
     <string name="never">Jamais</string>
     <string name="rare">Rarement</string>
     <string name="often">Souvent</string>

@@ -197,7 +197,7 @@
     <string name="tour_ten">Dziesięć małych scen przez cały rok. Dotknij obrazu, aby przejść dalej.</string>
     <string name="tour_some">Małe sceny przez cały rok. Dotknij obrazu, aby przejść dalej.</string>
     <string name="how_often_animals">Jak często coś ma się dziać?</string>
-    <string name="how_often_animals_hint">Przy 100% prawie zawsze ktoś się kręci. Pora roku, godzina i pogoda nadal decydują, kto może przyjść.</string>
+    <string name="how_often_animals_hint">Jak często widzisz zwierzęta i drobne wydarzenia nad jeziorem, na przykład kaczki, jelenia, balon albo spadającą gwiazdę. Przy 0% nic z tego się nie pojawia, przy 100% prawie zawsze jest coś do zobaczenia. Pora roku, godzina i pogoda nadal decydują, co może się pojawić.</string>
     <string name="never">Nigdy</string>
     <string name="rare">Rzadko</string>
     <string name="often">Często</string>
@@ -418,7 +418,7 @@
     <string name="word_haze">Zamglenie</string>
     <string name="word_overcast">Pochmurno</string>
     <string name="word_windy">Wietrznie</string>
-    <string name="word_cloudy">Częściowo pochmurno</string>
+    <string name="word_cloudy">Dość pochmurno</string>
     <string name="word_clear">Bezchmurnie</string>
     <string name="word_clear_night">Pogodna noc</string>
     <string name="word_fair">Pogodnie</string>

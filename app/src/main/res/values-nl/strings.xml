@@ -197,7 +197,7 @@
     <string name="tour_ten">Tien kleine taferelen door het jaar heen. Tik op het beeld om verder te gaan.</string>
     <string name="tour_some">Kleine taferelen door het jaar heen. Tik op het beeld om verder te gaan.</string>
     <string name="how_often_animals">Hoe vaak gebeurt er iets?</string>
-    <string name="how_often_animals_hint">Bij 100% is er bijna altijd wel iemand te zien. Seizoen, tijdstip en weer bepalen nog steeds wie er kan komen.</string>
+    <string name="how_often_animals_hint">Hoe vaak je dieren en kleine gebeurtenissen bij het meer ziet, zoals eenden, een hert, een luchtballon of een vallende ster. Bij 0% komt daar niets van, bij 100% is er bijna altijd iets te zien. Seizoen, tijdstip en weer bepalen nog steeds wat er kan verschijnen.</string>
     <string name="never">Nooit</string>
     <string name="rare">Zelden</string>
     <string name="often">Vaak</string>
@@ -393,7 +393,7 @@
     <string name="switched_off">uitgezet</string>
     <string name="word_now">nu</string>
     <string name="word_feels">Voelt als %1$s°</string>
-    <string name="word_from">vanaf %1$s</string>
+    <string name="word_from">om %1$s</string>
     <string name="word_until">tot %1$s</string>
     <string name="word_litre">L</string>
     <string name="word_litres">liter</string>

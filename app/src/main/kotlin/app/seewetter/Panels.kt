@@ -453,15 +453,16 @@ private fun Life(session: Session, touring: Boolean, meet: (List<Stop>) -> Unit)
     Reset(session) { copy(preferences = Preferences(look = preferences.look)) }
 }
 
-/** From never to very often; the choice counts when the finger lets go. */
+/** From never to very often; the choice counts when the finger lets go. A tap ends before anything is composed again, so the end reads [at] itself. */
 @Composable
 private fun Often(chosen: Frequency, choose: (Frequency) -> Unit) {
     var at by remember(chosen) { mutableFloatStateOf(chosen.percent.toFloat()) }
-    val percent = Math.round(at / 5f) * 5
+    fun percent() = Math.round(at / 5f) * 5
+    val percent = percent()
     val word = when { percent == 0 -> say(R.string.never); percent <= 30 -> say(R.string.rare); percent <= 50 -> say(R.string.normal); percent <= 75 -> say(R.string.often); else -> say(R.string.very_often) }
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(word, style = MaterialTheme.typography.titleMedium); Text("$percent %", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     val name = say(R.string.how_often_animals)
-    Slider(at, { at = it }, Modifier.fillMaxWidth().semantics { contentDescription = name; stateDescription = "$word, $percent %" }, valueRange = 0f..100f, onValueChangeFinished = { choose(Frequency(percent)) })
+    Slider(at, { at = it }, Modifier.fillMaxWidth().semantics { contentDescription = name; stateDescription = "$word, $percent %" }, valueRange = 0f..100f, onValueChangeFinished = { choose(Frequency(percent())) })
 }
 
 // ---- Strip -----------------------------------------------------------------------------------------------------------
@@ -699,7 +700,7 @@ private fun Languages(chosen: String?, choose: (String?) -> Unit) {
     if (open) AlertDialog({ open = false }, title = { Text(say(R.string.language)) }, confirmButton = {}, dismissButton = { TextButton({ open = false }) { Text(say(R.string.cancel)) } }, text = {
         val scroll = rememberScrollState()
         Column(Modifier.scrollbar(scroll).verticalScroll(scroll).selectableGroup()) {
-            for ((language, name) in options) Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).selectable(language == chosen, role = Role.RadioButton) { open = false; choose(language) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            for ((language, name) in options) Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).selectable(language == chosen, role = Role.RadioButton) { open = false; if (language != chosen) choose(language) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Pixels(Glyph.CHECK, tint = if (language == chosen) MaterialTheme.colorScheme.primary else Color.Transparent)
                 Text(name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             }
