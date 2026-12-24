@@ -2,7 +2,7 @@
 
 **Du brauchst:** ein Handy mit Android 16 oder neuer. Nachsehen: Einstellungen > Telefoninfo > Softwareinformationen.
 
-1. Die Datei `Seewetter-1.6.apk` antippen.
+1. Die APK-Datei von der [neuesten Fassung](https://github.com/BloodBullet69/Seewetter/releases/latest) herunterladen und antippen.
 2. Samsung sperrt fremde Apps zunächst. Kommt der Hinweis „Automatische Sperre“ (Auto Blocker): Einstellungen > Sicherheit und Datenschutz > Automatische Sperre kurz ausschalten.
 3. Fragt das Handy, ob diese App Apps installieren darf: erlauben, dann zurück und **Installieren**.
 4. Danach die Automatische Sperre wieder einschalten.

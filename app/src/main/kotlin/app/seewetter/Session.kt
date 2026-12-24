@@ -21,6 +21,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.app.LocaleManager
+import android.os.LocaleList
+import app.seewetter.scene.Clock
 
 /** For work that has to finish even when the page is closed. */
 private val lasting = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -195,6 +198,22 @@ class Session(private val context: Context, val id: Int) {
         put(settings, fetch = true)
         // The other widgets follow in the background.
         FetchWorker.now(context)
+    }
+
+    /** Units hold for all widgets. */
+    fun measure(change: Store.() -> Unit) {
+        store.change()
+        SeewetterApp.app.listen()
+        settings = store.settings(id)
+        news++
+        lasting.launch(Dispatchers.IO) { LakeWidget.redraw(context, LakeWidget.ids(context)).get() }
+    }
+
+    /** The language of the app alone, or null for that of the phone. Android keeps it and builds the page anew. */
+    fun speak(language: String?) {
+        // Degrees Fahrenheit and "5 pm" would look odd in a German sentence. Both can be chosen again.
+        if (language == "de") for (one in LakeWidget.ids(context)) store.change(one) { it.copy(fahrenheit = false, preferences = it.preferences.copy(look = it.preferences.look.let { look -> if (look.clock == Clock.ENGLISH) look.copy(clock = Clock.GERMAN) else look })) }
+        context.getSystemService(LocaleManager::class.java).applicationLocales = if (language == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(language)
     }
 
     /** How often it is fetched while the app is closed. */

@@ -94,6 +94,15 @@ class EdgeOfTheWorldTest {
     }
 
     @Test
+    fun `the bar for now is as warm as the large number`() {
+        val f = OpenMeteo.parse(checkNotNull(javaClass.getResource("/berlin.json")).readText(), Instant.EPOCH)
+        for (minutes in listOf(0L, 20L, 48L)) {
+            val now = f.hours[80].time.plusSeconds(minutes * 60)
+            assertEquals(DayTimeline(f).scene(now).temperature, checkNotNull(DayTimeline(f).current(now)).temperature)
+        }
+    }
+
+    @Test
     fun `no hour is missing where the clock is half an hour off`() {
         val text = checkNotNull(javaClass.getResource("/delhi.json")).readText()
         val f = OpenMeteo.parse(text, Instant.EPOCH)

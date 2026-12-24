@@ -108,6 +108,10 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import android.app.LocaleManager
+import app.seewetter.scene.RainUnit
+import app.seewetter.scene.SnowUnit
+import app.seewetter.scene.WindUnit
 
 // ---- Samples ---------------------------------------------------------------------------------------------------------
 
@@ -628,6 +632,22 @@ fun MorePanel(session: Session, widgets: List<Int>, add: () -> Boolean, guide: (
         session.problem?.let { Problem(it) }
         if (settings.place != null || settings.follow) Aside(say(R.string.update_now)) { if (!session.busy) session.refresh(force = true) }
         Hint(say(R.string.if_stuck) + if (android.os.Build.MANUFACTURER.equals("samsung", true)) say(R.string.stuck_samsung) else say(R.string.stuck_other))
+    }
+    Question(say(R.string.language), hint = say(R.string.language_hint)) {
+        // Each language calls itself by its own name.
+        Choice(listOf(null to say(R.string.as_phone), "de" to "Deutsch", "en" to "English"), context.getSystemService(LocaleManager::class.java).applicationLocales.let { if (it.isEmpty) null else it[0].language }) { session.speak(it) }
+    }
+    Question(say(R.string.units), hint = say(R.string.for_all_widgets)) {
+        val seen = remember(session.news, settings.fahrenheit) { Triple(Tongue.rain, Tongue.snow, Tongue.wind) }
+        Text(say(R.string.temperature), style = MaterialTheme.typography.bodyMedium)
+        Choice(listOf(false to "°C", true to "°F"), settings.fahrenheit) { warm -> session.measure { for (one in LakeWidget.ids(context)) change(one) { it.copy(fahrenheit = warm) } } }
+        Text(say(R.string.rain), style = MaterialTheme.typography.bodyMedium)
+        Choice(listOf(RainUnit.LITRES to say(R.string.unit_litres), RainUnit.MILLIMETRES to "mm", RainUnit.INCHES to say(R.string.unit_inches)), seen.first) { session.measure { rain = it } }
+        Text(say(R.string.snow), style = MaterialTheme.typography.bodyMedium)
+        Choice(listOf(SnowUnit.CENTIMETRES to "cm", SnowUnit.INCHES to say(R.string.unit_inches)), seen.second) { session.measure { snow = it } }
+        Text(say(R.string.wind), style = MaterialTheme.typography.bodyMedium)
+        Choice(listOf(WindUnit.KMH to "km/h", WindUnit.MS to "m/s", WindUnit.MPH to "mph"), seen.third) { session.measure { wind = it } }
+        Hint(say(R.string.litre_hint))
     }
     Question(say(R.string.who_predicts), hint = say(R.string.for_all_widgets)) {
         Voices(session.source) { session.ask(it) }

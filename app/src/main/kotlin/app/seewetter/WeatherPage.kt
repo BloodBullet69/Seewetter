@@ -101,7 +101,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.seewetter.scene.say as told
 import app.seewetter.scene.Word
 import app.seewetter.scene.Tongue
-import app.seewetter.scene.Measure
 import app.seewetter.scene.Align
 import app.seewetter.scene.Card
 import app.seewetter.scene.CardText
@@ -316,7 +315,7 @@ private fun card(settings: WidgetSettings, forecast: Forecast?, outlook: Outlook
         whole -> shaped(named, day)
         else -> (if (scene.date == outlook.today) say(R.string.today) else scene.date.weekday()) + ", " + preferences.look.clock.label(scene.hour.toInt())
     }
-    val sky = if (whole && glance != null) listOfNotNull(glance.sky, named(glance, Tongue.measure == Measure.AMERICAN).ifEmpty { null }?.let { if (glance.nightly) say(R.string.at_night, it) else it }).joinToString(", ") else Condition.text(scene)
+    val sky = if (whole && glance != null) listOfNotNull(glance.sky, named(glance, Tongue.unit(true) == Tongue.unit(false)).ifEmpty { null }?.let { if (glance.nightly) say(R.string.at_night, it) else it }).joinToString(", ") else Condition.text(scene)
     return Card(scene, title, sky, degrees, nothing, scene.hour.toInt(), range = glance?.let { shown(it.low)..shown(it.high) }, measure = measure, degrees = ::shown)
 }
 
@@ -596,7 +595,7 @@ private fun Hours(hours: List<HourGlance>, chosen: Chosen, today: Boolean, zone:
             val picked = if (chosen.at != null) chosen.at == hour.time else current && chosen.now
             val value = hour.value
             val rain = if (value.snow) value.fresh else value.litres
-            val said = listOfNotNull(if (current) Word.NOW.told() else label(hour.clock), say(R.string.degrees, shown(value.temperature)), if (value.wet && rain >= 0.05f) (if (value.snow) say(R.string.said_snow, total(rain, true) + " " + Tongue.unit(true)) else say(R.string.said_rain, "${total(rain)} ${if (Tongue.measure == Measure.AMERICAN) "in" else Word.LITRES.told()}")) else null).joinToString()
+            val said = listOfNotNull(if (current) Word.NOW.told() else label(hour.clock), say(R.string.degrees, shown(value.temperature)), if (value.wet && rain >= 0.05f) (if (value.snow) say(R.string.said_snow, total(rain, true) + " " + Tongue.unit(true)) else say(R.string.said_rain, total(rain) + " " + Tongue.spoken(false))) else null).joinToString()
             Column(Modifier.width(pitch).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { choose(hour.time) }.clearAndSetSemantics { contentDescription = said; selected = picked }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.height(room), Arrangement.Bottom, Alignment.CenterHorizontally) {
                     Small(signed(shown(value.temperature)), bold = picked, size = 14f, plate = plate)

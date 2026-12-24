@@ -28,6 +28,9 @@ import app.seewetter.weather.Place
 import app.seewetter.weather.Source
 import java.io.File
 import java.time.Instant
+import app.seewetter.scene.RainUnit
+import app.seewetter.scene.SnowUnit
+import app.seewetter.scene.WindUnit
 
 enum class Lettering(val typeface: Typeface) { PLAIN(Typeface.DEFAULT), BOLD(Typeface.DEFAULT_BOLD), SERIF(Typeface.SERIF), TYPEWRITER(Typeface.MONOSPACE) }
 
@@ -165,6 +168,17 @@ class Store(private val context: Context) {
     var toured: Boolean
         get() = prefs.getBoolean("toured", false)
         set(on) = prefs.edit().putBoolean("toured", on).apply()
+
+    /** Units for all widgets; null as long as nobody has chosen any. */
+    var rain: RainUnit?
+        get() = prefs.getString("rain", null)?.let { name -> RainUnit.entries.firstOrNull { it.name == name } }
+        set(new) = prefs.edit().putString("rain", new?.name).apply()
+    var snow: SnowUnit?
+        get() = prefs.getString("snow", null)?.let { name -> SnowUnit.entries.firstOrNull { it.name == name } }
+        set(new) = prefs.edit().putString("snow", new?.name).apply()
+    var wind: WindUnit?
+        get() = prefs.getString("wind", null)?.let { name -> WindUnit.entries.firstOrNull { it.name == name } }
+        set(new) = prefs.edit().putString("wind", new?.name).apply()
 
     var rhythm: Rhythm
         get() = prefs.getString("rhythm", null).let { name -> Rhythm.entries.firstOrNull { it.name == name } ?: Rhythm.HOUR }

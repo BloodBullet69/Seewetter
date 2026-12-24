@@ -395,8 +395,9 @@
     <string name="word_feels">Feels like %1$s°</string>
     <string name="word_from">from %1$s</string>
     <string name="word_until">until %1$s</string>
-    <string name="word_litre">mm</string>
-    <string name="word_litres">mm</string>
+    <string name="word_litre">L</string>
+    <string name="word_litres">liters</string>
+    <string name="word_inch">in</string>
     <string name="word_thunderstorm">Thunderstorms</string>
     <string name="word_blizzard">Blizzard</string>
     <string name="word_heavy_snow">Heavy snow</string>
@@ -460,4 +461,11 @@
     <string name="word_southwest">SW</string>
     <string name="word_west">W</string>
     <string name="word_northwest">NW</string>
+    <string name="language">Language</string>
+    <string name="language_hint">For the app and all widgets.</string>
+    <string name="as_phone">Same as phone</string>
+    <string name="units">Units</string>
+    <string name="unit_litres">Liters</string>
+    <string name="unit_inches">Inches</string>
+    <string name="litre_hint">One liter per square meter is the same as one millimeter of rain.</string>
 </resources>

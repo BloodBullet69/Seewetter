@@ -14,6 +14,7 @@ enum class Word(val german: String) {
     UNTIL("bis %1\$s"),
     LITRE("L"),
     LITRES("Liter"),
+    INCH("Zoll"),
     THUNDERSTORM("Gewitter"),
     BLIZZARD("Schneesturm"),
     HEAVY_SNOW("Starker Schneefall"),
@@ -79,13 +80,20 @@ enum class Word(val german: String) {
     NORTHWEST("Nordwest"),
 }
 
-/** Units of a country; temperatures are a setting of their own. */
-enum class Measure { METRIC, BRITISH, AMERICAN }
+/** Rain: a litre on the square metre is a millimetre, only the name differs. */
+enum class RainUnit { LITRES, MILLIMETRES, INCHES }
+
+enum class SnowUnit { CENTIMETRES, INCHES }
+
+/** Whoever measures wind in miles sees as far as miles go. */
+enum class WindUnit { KMH, MS, MPH }
 
 /** The language and the units in which everything is told. Set once by the app and whenever the phone changes them. */
 object Tongue {
     @Volatile var locale: Locale = Locale.GERMANY
-    @Volatile var measure: Measure = Measure.METRIC
+    @Volatile var rain: RainUnit = RainUnit.LITRES
+    @Volatile var snow: SnowUnit = SnowUnit.CENTIMETRES
+    @Volatile var wind: WindUnit = WindUnit.KMH
     @Volatile var translate: (Word, Array<out Any>) -> String = { word, about -> if (about.isEmpty()) word.german else word.german.format(Locale.ROOT, *about) }
 
     /** With the decimal sign of the language, and without zeros at the end. The digits are always those of the picture. */
@@ -94,16 +102,21 @@ object Tongue {
         return (if ('.' in plain) plain.trimEnd('0').trimEnd('.') else plain).replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
     }
 
-    fun unit(snow: Boolean): String = if (measure == Measure.AMERICAN) "in" else if (snow) "cm" else Word.LITRE.say()
+    internal fun inches(snow: Boolean) = if (snow) this.snow == SnowUnit.INCHES else rain == RainUnit.INCHES
+
+    fun unit(snow: Boolean): String = if (inches(snow)) Word.INCH.say() else if (snow) "cm" else if (rain == RainUnit.LITRES) Word.LITRE.say() else "mm"
+
+    /** The same for those who listen. */
+    fun spoken(snow: Boolean): String = if (!snow && rain == RainUnit.LITRES) Word.LITRES.say() else unit(snow)
 
     /** Rounded to steps of five when it is about [gusts], which nobody knows better. */
     fun speed(kmh: Float, gusts: Boolean = false): String {
-        val value = if (measure == Measure.METRIC) kmh else kmh / MILE
-        return "${if (gusts) Math.round(value / 5f) * 5 else Math.round(value)} ${if (measure == Measure.METRIC) "km/h" else "mph"}"
+        val (value, name) = when (wind) { WindUnit.KMH -> kmh to "km/h"; WindUnit.MS -> kmh / 3.6f to "m/s"; WindUnit.MPH -> kmh / MILE to "mph" }
+        return "${if (gusts && wind != WindUnit.MS) Math.round(value / 5f) * 5 else Math.round(value)} $name"
     }
 
     fun distance(metres: Float): String = when {
-        measure != Measure.METRIC -> (metres / 1000f / MILE).coerceAtLeast(0.1f).let { number(it, if (it < 6f) 1 else 0) + " mi" }
+        wind == WindUnit.MPH -> (metres / 1000f / MILE).coerceAtLeast(0.1f).let { number(it, if (it < 6f) 1 else 0) + " mi" }
         metres >= 1000f -> number(metres / 1000f, if (metres < 9_500f) 1 else 0) + " km"
         else -> "${maxOf(Math.round(metres / 50f), 1) * 50} m"
     }
@@ -115,12 +128,12 @@ fun Word.say(vararg about: Any): String = Tongue.translate(this, about)
 
 private const val INCH = 25.4f
 
-/** The amount of a whole spell of rain in litres, or of [snow] in centimetres: "0,4", "2,5", "7"; in America both in inches. */
-fun total(amount: Float, snow: Boolean = false): String = if (Tongue.measure == Measure.AMERICAN || amount < 2.95f) precise(amount, snow) else "${Math.round(amount)}"
+/** The amount of a whole spell of rain in litres, or of [snow] in centimetres: "0,4", "2,5", "7"; or both in inches. */
+fun total(amount: Float, snow: Boolean = false): String = if (Tongue.inches(snow) || amount < 2.95f) precise(amount, snow) else "${Math.round(amount)}"
 
 /** "0,4", "2,5" and "12": as exact as it is of use. */
 fun precise(amount: Float, snow: Boolean = false): String {
-    if (Tongue.measure != Measure.AMERICAN) return if (amount < 9.95f) Tongue.number(amount, 1) else "${Math.round(amount)}"
+    if (!Tongue.inches(snow)) return if (amount < 9.95f) Tongue.number(amount, 1) else "${Math.round(amount)}"
     val inches = if (snow) amount * 10f / INCH else amount / INCH
     return if (snow || inches >= 0.995f) Tongue.number(inches.coerceAtLeast(0.1f), 1) else Tongue.number(inches.coerceAtLeast(0.01f), 2)
 }

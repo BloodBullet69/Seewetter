@@ -128,10 +128,10 @@ class DayTimeline(private val forecast: Forecast) {
         if (hour.toLocalDate() < here.toLocalDate()) -1 else hour.hour
     }
 
-    /** What is left of the hour that has begun. */
+    /** What is left of the hour that has begun, with the temperature of this moment, as in the large number. */
     fun current(moment: Instant): HourValue? = hours.lastOrNull { it.time <= moment }?.let {
         val left = (1f - Duration.between(it.time, moment).seconds / 3600f).coerceIn(0f, 1f)
-        HourValue(it.temperature, WeatherCodes.isWet(it), WeatherCodes.isSnow(it), it.precipitation * left, fresh(it) * left)
+        HourValue(scene(moment).temperature, WeatherCodes.isWet(it), WeatherCodes.isSnow(it), it.precipitation * left, fresh(it) * left)
     }
 
     /** Sunrise or sunset, whichever comes next; nothing where the sun does not change. */

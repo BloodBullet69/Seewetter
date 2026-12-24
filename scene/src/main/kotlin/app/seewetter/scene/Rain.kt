@@ -99,7 +99,7 @@ internal class Rain(private val card: Card, private val view: View, private val 
     private val next: Float by lazy { if (wet(card, 0)) left(0) + row.width / 2f - card.measure(precise(amount(card, 0, spells.all(::snowy)), spells.all(::snowy)), Rows.written(look)) / 2 - 2f else Float.MAX_VALUE }
 
     /** The word, or a letter where there is no room for it below the bar for now. */
-    private val unit: String by lazy { if (spells.all(::snowy) || Tongue.measure == Measure.AMERICAN) Tongue.unit(true) else if (view.left + EDGE + card.measure(Word.LITRES.say(), Rows.written(look)) <= next) Word.LITRES.say() else Word.LITRE.say() }
+    private val unit: String by lazy { spells.all(::snowy).let { snow -> Tongue.spoken(snow).takeIf { view.left + EDGE + card.measure(it, Rows.written(look)) <= next } ?: Tongue.unit(snow) } }
     private val half get() = card.measure(unit, Rows.written(look)) / 2
     private val behind get() = band(spells.last()).last + 4 + half
 

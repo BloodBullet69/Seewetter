@@ -9,9 +9,11 @@ import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import app.seewetter.scene.Clock
 import app.seewetter.scene.Look
-import app.seewetter.scene.Measure
 import app.seewetter.scene.Preferences
+import app.seewetter.scene.RainUnit
+import app.seewetter.scene.SnowUnit
 import app.seewetter.scene.Tongue
+import app.seewetter.scene.WindUnit
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -35,20 +37,21 @@ class SeewetterApp : Application() {
         if (before != spoken) LakeWidget.redraw(this, LakeWidget.ids(this))
     }
 
-    private fun listen() {
+    /** Also after another unit has been chosen. */
+    fun listen() {
         spoken = resources.configuration.locales[0]
         Tongue.locale = resources.configuration.locales[0]
-        // Whoever has chosen units in the settings of the phone gets those, everyone else what is usual in the country.
-        Tongue.measure = when (home().getUnicodeLocaleType("ms")) {
-            "metric" -> Measure.METRIC
-            "uksystem" -> Measure.BRITISH
-            "ussystem" -> Measure.AMERICAN
-            else -> when (LocaleData.getMeasurementSystem(ULocale.forLocale(home()))) {
-                LocaleData.MeasurementSystem.US -> Measure.AMERICAN
-                LocaleData.MeasurementSystem.UK -> Measure.BRITISH
-                else -> Measure.METRIC
-            }
+        // What has been chosen here counts first, then the settings of the phone, then what is usual in the country. German goes with litres and kilometres everywhere.
+        val store = Store(this)
+        val (inches, miles) = if (german()) false to false else when (home().getUnicodeLocaleType("ms")) {
+            "metric" -> false to false
+            "uksystem" -> false to true
+            "ussystem" -> true to true
+            else -> LocaleData.getMeasurementSystem(ULocale.forLocale(home())).let { (it == LocaleData.MeasurementSystem.US) to (it != LocaleData.MeasurementSystem.SI) }
         }
+        Tongue.rain = store.rain ?: if (inches) RainUnit.INCHES else if (german()) RainUnit.LITRES else RainUnit.MILLIMETRES
+        Tongue.snow = store.snow ?: if (inches) SnowUnit.INCHES else SnowUnit.CENTIMETRES
+        Tongue.wind = store.wind ?: if (miles) WindUnit.MPH else WindUnit.KMH
         Tongue.translate = { word, about -> say(word.id(), *about) }
     }
 
@@ -74,7 +77,7 @@ fun usualSettings(): WidgetSettings {
     val home = home()
     val warm = home.getUnicodeLocaleType("mu")
     val clock = if (!DateFormat.is24HourFormat(SeewetterApp.app)) Clock.ENGLISH else if (german()) Clock.GERMAN else Clock.COLON
-    return WidgetSettings(fahrenheit = if (warm != null) warm.startsWith("fahrenh") else home.country in FAHRENHEIT, preferences = Preferences(look = Look(clock = clock)))
+    return WidgetSettings(fahrenheit = if (warm != null) warm.startsWith("fahrenh") else !german() && home.country in FAHRENHEIT, preferences = Preferences(look = Look(clock = clock)))
 }
 
 /** "22 Uhr" makes sense in German only; whoever changes the language of the phone gets the clock of the phone. */
@@ -100,6 +103,7 @@ private fun app.seewetter.scene.Word.id(): Int = when (this) {
     app.seewetter.scene.Word.UNTIL -> R.string.word_until
     app.seewetter.scene.Word.LITRE -> R.string.word_litre
     app.seewetter.scene.Word.LITRES -> R.string.word_litres
+    app.seewetter.scene.Word.INCH -> R.string.word_inch
     app.seewetter.scene.Word.THUNDERSTORM -> R.string.word_thunderstorm
     app.seewetter.scene.Word.BLIZZARD -> R.string.word_blizzard
     app.seewetter.scene.Word.HEAVY_SNOW -> R.string.word_heavy_snow

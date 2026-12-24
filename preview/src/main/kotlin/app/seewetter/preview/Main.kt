@@ -154,4 +154,5 @@ private fun speak(texts: File) {
     val words = Regex("<string name=\"word_(\\w+)\">(.*?)</string>").findAll(texts.readText()).associate { it.groupValues[1].uppercase() to it.groupValues[2].replace("\\'", "'") }
     app.seewetter.scene.Tongue.translate = { word, about -> words.getValue(word.name).format(*about) }
     app.seewetter.scene.Tongue.locale = java.util.Locale.US
+    app.seewetter.scene.Tongue.rain = app.seewetter.scene.RainUnit.MILLIMETRES
 }

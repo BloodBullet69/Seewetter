@@ -397,6 +397,7 @@
     <string name="word_until">bis %1$s</string>
     <string name="word_litre">L</string>
     <string name="word_litres">Liter</string>
+    <string name="word_inch">Zoll</string>
     <string name="word_thunderstorm">Gewitter</string>
     <string name="word_blizzard">Schneesturm</string>
     <string name="word_heavy_snow">Starker Schneefall</string>
@@ -460,4 +461,11 @@
     <string name="word_southwest">Südwest</string>
     <string name="word_west">West</string>
     <string name="word_northwest">Nordwest</string>
+    <string name="language">Sprache</string>
+    <string name="language_hint">Für die App und alle Widgets.</string>
+    <string name="as_phone">Wie das Handy</string>
+    <string name="units">Einheiten</string>
+    <string name="unit_litres">Liter</string>
+    <string name="unit_inches">Zoll</string>
+    <string name="litre_hint">Ein Liter auf den Quadratmeter ist dasselbe wie ein Millimeter Regen.</string>
 </resources>
