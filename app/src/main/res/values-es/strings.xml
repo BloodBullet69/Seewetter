@@ -394,7 +394,7 @@
 
     <string name="word_now">ahora</string>
     <string name="word_feels">Sensación %1$s°</string>
-    <string name="word_from">a las %1$s</string>
+    <string name="word_from">desde %1$s</string>
     <string name="word_until">hasta %1$s</string>
     <string name="word_litre">L</string>
     <string name="word_litres">litros</string>

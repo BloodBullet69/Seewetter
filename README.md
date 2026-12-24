@@ -44,6 +44,8 @@ Deer come out of the fog, ducks bring their ducklings, geese leave in autumn. Th
 
 **Update:** Seewetter does not update itself. Download the new APK and open it; widgets and settings stay.
 
+**Change the size:** press and hold the widget, then drag its edge.
+
 **The widget stopped updating?** On Samsung: Settings > Battery > Background usage limits > Never sleeping apps > add Seewetter. **Anything else:** please [open an issue](https://github.com/BloodBullet69/Seewetter/issues/new/choose).
 
 Deutsche Anleitung: [ANLEITUNG.md](ANLEITUNG.md)

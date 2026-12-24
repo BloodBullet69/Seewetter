@@ -17,7 +17,9 @@
 
 **Einstellungen:** In der App auf **Einstellen** tippen, rechts unter dem See. Im Bild auf den Teil tippen, der anders werden soll. Jede Änderung lässt sich mit **Rückgängig** zurücknehmen.
 
-**Sprache und Einheiten:** Unter **Einstellen** auf **Weitere Einstellungen**. Dort lassen sich die Sprache und alle Einheiten einzeln wählen, auch wenn das Handy auf Englisch steht.
+**Sprache und Einheiten:** Unter **Einstellen** auf **Weitere Einstellungen**. Dort lassen sich die Sprache (acht zur Auswahl) und alle Einheiten einzeln wählen.
+
+**Mehr oder weniger Tiere:** Unter **Einstellen** auf **Landschaft**, dann **Tiere und mehr**. Der Regler geht von 0 % (nie) bis 100 % (fast immer ist etwas zu sehen).
 
 **Wetterdienst wechseln:** Unter **Einstellen** auf **Weitere Einstellungen**. Dort steht auch, wie oft das Wetter geholt wird.
 
