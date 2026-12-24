@@ -10,6 +10,8 @@
   <a href="https://github.com/BloodBullet69/Seewetter/releases/latest"><b>Download for Android 16 and newer</b></a>
 </p>
 
+https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
+
 *Seewetter* is German for "lake weather". The light of the hour, clouds, rain, snow and fog, the season and the real phase of the moon: one look at the lake, and you know.
 
 <p align="center">
