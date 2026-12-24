@@ -203,7 +203,7 @@
     <string name="tour_ten">Ten little scenes through the year. Tap the picture to move on.</string>
     <string name="tour_some">Little scenes through the year. Tap the picture to move on.</string>
     <string name="how_often_animals">How often is something going on?</string>
-    <string name="how_often_animals_hint">How often you see animals and small events at the lake, such as ducks, a deer, a hot-air balloon or a shooting star. At 0% none come, at 100% there is almost always something to see. Season, hour and weather still decide what can appear.</string>
+    <string name="how_often_animals_hint" formatted="false">How often you see animals and small events at the lake, such as ducks, a deer, a hot-air balloon or a shooting star. At 0% none come, at 100% there is almost always something to see. Season, hour and weather still decide what can appear.</string>
     <string name="never">Never</string>
     <string name="rare">Rarely</string>
     <string name="often">Often</string>

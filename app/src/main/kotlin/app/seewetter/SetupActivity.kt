@@ -43,6 +43,8 @@ class SetupActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The language may have been changed in the settings of the phone while no page was open.
+        SeewetterApp.app.relearn()
         // The page is always dark, whatever the phone is set to.
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         widgetId = savedInstanceState?.getInt(WIDGET)?.takeIf { it in LakeWidget.ids(this) } ?: idFrom(intent)

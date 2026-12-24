@@ -197,7 +197,7 @@
     <string name="tour_ten">Zehn kleine Szenen durch das Jahr. Tippe ins Bild, um weiterzugehen.</string>
     <string name="tour_some">Kleine Szenen durch das Jahr. Tippe ins Bild, um weiterzugehen.</string>
     <string name="how_often_animals">Wie oft ist etwas los?</string>
-    <string name="how_often_animals_hint">So oft siehst du Tiere und kleine Ereignisse am See, zum Beispiel Enten, einen Hirsch, einen Heißluftballon oder eine Sternschnuppe. Bei 0 % kommt nichts davon, bei 100 % ist fast immer etwas zu sehen. Was kommen kann, hängt weiter von Jahreszeit, Uhrzeit und Wetter ab.</string>
+    <string name="how_often_animals_hint" formatted="false">So oft siehst du Tiere und kleine Ereignisse am See, zum Beispiel Enten, einen Hirsch, einen Heißluftballon oder eine Sternschnuppe. Bei 0\u00A0% kommt nichts davon, bei 100\u00A0% ist fast immer etwas zu sehen. Was kommen kann, hängt weiter von Jahreszeit, Uhrzeit und Wetter ab.</string>
     <string name="never">Nie</string>
     <string name="rare">Selten</string>
     <string name="often">Oft</string>

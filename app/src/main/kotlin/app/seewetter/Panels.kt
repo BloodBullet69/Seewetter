@@ -460,9 +460,9 @@ private fun Often(chosen: Frequency, choose: (Frequency) -> Unit) {
     fun percent() = Math.round(at / 5f) * 5
     val percent = percent()
     val word = when { percent == 0 -> say(R.string.never); percent <= 30 -> say(R.string.rare); percent <= 50 -> say(R.string.normal); percent <= 75 -> say(R.string.often); else -> say(R.string.very_often) }
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(word, style = MaterialTheme.typography.titleMedium); Text("$percent %", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Text(word, style = MaterialTheme.typography.titleMedium); Text(inPercent(percent), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     val name = say(R.string.how_often_animals)
-    Slider(at, { at = it }, Modifier.fillMaxWidth().semantics { contentDescription = name; stateDescription = "$word, $percent %" }, valueRange = 0f..100f, onValueChangeFinished = { choose(Frequency(percent())) })
+    Slider(at, { at = it }, Modifier.fillMaxWidth().semantics { contentDescription = name; stateDescription = "$word, ${inPercent(percent)}" }, valueRange = 0f..100f, onValueChangeFinished = { choose(Frequency(percent())) })
 }
 
 // ---- Strip -----------------------------------------------------------------------------------------------------------

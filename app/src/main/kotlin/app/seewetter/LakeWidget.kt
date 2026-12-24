@@ -60,7 +60,10 @@ class LakeWidget : AppWidgetProvider() {
             return worker.submit {
                 try {
                     val due = synchronized(waiting) { waiting.toList().also { waiting.clear() } }
-                    if (due.isNotEmpty()) Painter.draw(context, due.filter { it in ids(context) })
+                    if (due.isNotEmpty()) {
+                        SeewetterApp.app.listen()
+                        Painter.draw(context, due.filter { it in ids(context) })
+                    }
                 } catch (e: Exception) {
                     Log.e(TAG, "drawing failed", e)
                 } finally {

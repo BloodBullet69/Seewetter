@@ -82,7 +82,7 @@ How the lake decides what to show is written down in [docs/scene.md](docs/scene.
 
 Copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-sv` for Swedish, for example) and translate it; the app then offers the language by itself. Right-to-left and non-Latin scripts have not been tested yet.
 
-All languages but German were translated with AI. If something sounds odd in yours, corrections are very welcome.
+All languages but English and German were translated with AI. If something sounds odd in yours, corrections are very welcome.
 
 ## License
 

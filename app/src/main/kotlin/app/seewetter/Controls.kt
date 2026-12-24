@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,7 +81,9 @@ fun <T> Choice(options: List<Pair<T, String>>, chosen: T, style: (T) -> TextStyl
             modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(11.dp)).background(ground).selectable(on, role = Role.RadioButton) { haptic.performHapticFeedback(HapticFeedbackType.SegmentTick); choose(value) }.padding(horizontal = 4.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(name, style = MaterialTheme.typography.bodyMedium.merge(style(value)), fontWeight = if (on) FontWeight.SemiBold else style(value).fontWeight, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Only names that say where they may be divided; the others would be divided too early.
+            val hyphens = if ('\u00AD' in name) Hyphens.Auto else Hyphens.None
+            Text(name, style = MaterialTheme.typography.bodyMedium.merge(style(value)).copy(hyphens = hyphens), fontWeight = if (on) FontWeight.SemiBold else style(value).fontWeight, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
     val frame = Modifier.fillMaxWidth().clip(round).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(3.dp).selectableGroup()

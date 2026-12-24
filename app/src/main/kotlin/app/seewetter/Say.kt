@@ -2,9 +2,11 @@ package app.seewetter
 
 import android.app.Application
 import android.app.LocaleManager
+import android.content.Context
 import android.content.res.Configuration
 import android.icu.util.LocaleData
 import android.icu.util.ULocale
+import android.os.LocaleList
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import app.seewetter.scene.Clock
@@ -20,9 +22,14 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Knows the language of the phone and tells it to everything that draws or speaks. */
+/** Knows the language of the app and tells it to everything that draws or speaks. */
 class SeewetterApp : Application() {
-    private var spoken: Locale? = null
+    /** Has the texts in that language. */
+    @Volatile
+    lateinit var words: Context
+        private set
+
+    val spoken: Locale get() = words.resources.configuration.locales[0]
 
     override fun onCreate() {
         super.onCreate()
@@ -32,15 +39,24 @@ class SeewetterApp : Application() {
 
     override fun onConfigurationChanged(new: Configuration) {
         super.onConfigurationChanged(new)
+        relearn()
+    }
+
+    /** The language may have changed: if so, the widgets follow. */
+    fun relearn() {
         val before = spoken
         listen()
         if (before != spoken) LakeWidget.redraw(this, LakeWidget.ids(this))
     }
 
-    /** Also after another unit has been chosen. */
+    /**
+     * Also after another unit has been chosen, and before every picture. The own configuration cannot be trusted: once
+     * the last page is closed, Android puts it back to the language of the phone, even if another one is chosen for the app.
+     */
     fun listen() {
-        spoken = resources.configuration.locales[0]
-        Tongue.locale = resources.configuration.locales[0]
+        val asked = getSystemService(LocaleManager::class.java).run { listOf(applicationLocales, systemLocales) }.flatMap { list -> List(list.size()) { list[it] } }
+        words = createConfigurationContext(Configuration().apply { setLocales(LocaleList(*asked.distinct().toTypedArray())) })
+        Tongue.locale = spoken
         // What has been chosen here counts first, then the settings of the phone, then what is usual in the country. German goes with litres and kilometres everywhere.
         val store = Store(this)
         val (inches, miles) = if (german()) false to false else when (home().getUnicodeLocaleType("ms")) {
@@ -61,8 +77,8 @@ class SeewetterApp : Application() {
     }
 }
 
-/** A text in the language of the phone. */
-fun say(@StringRes text: Int, vararg about: Any): String = SeewetterApp.app.run { if (about.isEmpty()) getString(text) else getString(text, *about.map { "$it" }.toTypedArray()) }
+/** A text in the language of the app. */
+fun say(@StringRes text: Int, vararg about: Any): String = SeewetterApp.app.words.run { if (about.isEmpty()) getString(text) else getString(text, *about.map { "$it" }.toTypedArray()) }
 
 /** Units and clock are those of the country, even if the app is told to speak another language. */
 private fun home(): Locale = SeewetterApp.app.getSystemService(LocaleManager::class.java).systemLocales[0] ?: Locale.getDefault()
@@ -70,13 +86,15 @@ private fun home(): Locale = SeewetterApp.app.getSystemService(LocaleManager::cl
 /** Countries that measure temperatures in Fahrenheit. */
 private val FAHRENHEIT = setOf("US", "BS", "BZ", "KY", "PW", "LR", "MH", "FM", "PR", "GU", "VI", "AS", "MP")
 
-private fun german() = SeewetterApp.app.resources.configuration.locales[0].language == "de"
+private fun german() = SeewetterApp.app.spoken.language == "de"
 
 /** What a new widget begins with: units and clock as the phone has them. */
 fun usualSettings(): WidgetSettings {
     val home = home()
     val warm = home.getUnicodeLocaleType("mu")
-    val clock = if (!DateFormat.is24HourFormat(SeewetterApp.app)) Clock.ENGLISH else if (german()) Clock.GERMAN else Clock.COLON
+    // Unless the clock is set by hand, Android looks at the language of whoever asks; so the phone itself has to ask.
+    val phone = SeewetterApp.app.createConfigurationContext(Configuration().apply { setLocale(home) })
+    val clock = if (!DateFormat.is24HourFormat(phone)) Clock.ENGLISH else if (german()) Clock.GERMAN else Clock.COLON
     return WidgetSettings(fahrenheit = if (warm != null) warm.startsWith("fahrenh") else !german() && home.country in FAHRENHEIT, preferences = Preferences(look = Look(clock = clock)))
 }
 
@@ -88,6 +106,9 @@ fun clocks(): List<Pair<Clock, String>> = Clock.entries.filter { it != Clock.GER
 
 /** A date with the given parts, in the order and with the signs of the language. */
 fun shaped(parts: String, day: LocalDate): String = Locale.getDefault().let { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, parts), it).format(day) }
+
+/** "40 %" or "40%", as the language writes it. */
+fun inPercent(value: Int): String = java.text.NumberFormat.getPercentInstance(SeewetterApp.app.spoken).format(value / 100.0)
 
 /** The time of [at], and the day unless it is today. */
 fun dated(at: Instant, clock: Clock): String {
