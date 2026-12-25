@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-same-lake-on-windows"><b>Download for Windows 11</b></a> (early version)<br>New: the same lake as a live wallpaper.
+  <a href="https://github.com/BloodBullet69/Seewetter/releases/tag/windows-v0.1"><b>Download for Windows 11</b></a> (early version)<br>New: the same lake as a live wallpaper.
 </p>
 
 https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
