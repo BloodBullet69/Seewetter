@@ -1,5 +1,7 @@
 # Seewetter installieren
 
+Diese Anleitung ist für das Handy. Für den PC geht es unten weiter: [Seewetter für Windows 11](#seewetter-für-windows-11).
+
 **Du brauchst:** ein Handy mit Android 16 oder neuer. Nachsehen: Einstellungen > Telefoninfo > Softwareinformationen.
 
 1. Die APK-Datei von der [neuesten Fassung](https://github.com/BloodBullet69/Seewetter/releases/latest) herunterladen und antippen.
@@ -27,4 +29,26 @@
 
 **Standort:** Auf Wunsch folgt das Widget dem Handy. Damit das auch ohne Öffnen der App klappt, unter **Einstellen** unten auf **Ort** tippen, dann auf **Einstellung öffnen**, und auf der nächsten Seite „Immer zulassen“ wählen.
 
-**Daten:** Kein Konto, keine Werbung. An den Wetterdienst Open-Meteo gehen nur die ungefähre Lage und was du in die Ortssuche tippst. Folgt das Widget dem Handy, fragt es den Ortsdienst von Android nach dem Namen des Ortes.
+**Daten auf dem Handy:** Kein Konto, keine Werbung. An den Wetterdienst Open-Meteo gehen nur die ungefähre Lage und was du in die Ortssuche tippst. Folgt das Widget dem Handy, fragt es den Ortsdienst von Android nach dem Namen des Ortes.
+
+## Seewetter für Windows 11
+
+Derselbe See als lebendiger Hintergrund auf dem PC, hinter den Symbolen auf dem Desktop. Das ist eine frühe Fassung, bisher auf einem einzigen PC ausprobiert.
+
+1. Auf dem PC die [Fassung für Windows](https://github.com/BloodBullet69/Seewetter/releases/tag/windows-v0.1) öffnen und unter **Assets** die Datei **Seewetter-windows-0.1.zip** herunterladen (nicht „Source code“).
+2. Mit der rechten Maustaste auf die Datei klicken, **Alle extrahieren** wählen und einen Ordner nehmen, der bleiben kann. Die Dateien darin gehören zusammen. Ein Installationsprogramm gibt es nicht.
+3. **seewetter.exe** starten. Vielleicht zeigt Windows nur *seewetter* an.
+4. Wahrscheinlich meldet Windows jetzt „Der Computer wurde durch Windows geschützt“. Das Programm ist nicht signiert, deshalb kann Windows nicht sagen, von wem es stammt. Ob du ihm vertraust, entscheidest du. Wenn ja: **Weitere Informationen**, dann **Trotzdem ausführen**.
+5. Die Einstellungen gehen auf. Den Namen deines Ortes eintippen (keine Postleitzahl) und in der Liste auswählen. Fertig.
+
+**Windows sperrt das Programm ganz:** Dann ist wohl die „Intelligente App-Steuerung“ (Smart App Control) eingeschaltet. Bitte schalte diesen Schutz nicht nur für einen See ab.
+
+**Einstellungen:** Auf das Symbol von Seewetter neben der Uhr klicken; vielleicht steckt es hinter dem kleinen Pfeil. Temperatur und Stunden lassen sich im kleinen Bild deines Desktops verschieben.
+
+**Neue Fassung:** Mit der rechten Maustaste auf das Symbol klicken und **Beenden** wählen. Dann die neuen Dateien über die alten kopieren und **seewetter.exe** wieder starten. Die Einstellungen bleiben.
+
+**Entfernen:** Zuerst in den Einstellungen **Mit Windows starten** ausschalten, dann über das Symbol **Beenden** und den Ordner löschen. Dein eigenes Hintergrundbild wird nie verändert und ist danach wieder zu sehen. Einstellungen und letzte Vorhersage bleiben in `%LOCALAPPDATA%\Seewetter`, bis du auch diesen Ordner löschst.
+
+**Daten auf dem PC:** Kein Konto, keine Werbung. An Open-Meteo gehen die Lage des gewählten Ortes, auf etwa einen Kilometer gerundet, und was du in die Ortssuche tippst, zusammen mit der Sprache. Nach deinem Standort fragt das Programm nicht.
+
+Mehr dazu, auf Englisch: [Seewetter for Windows](windows/README.md).

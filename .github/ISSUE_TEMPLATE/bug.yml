@@ -1,5 +1,5 @@
 name: Something does not work
-description: The widget, the weather or the settings behave oddly
+description: The lake, the weather or the settings behave oddly, on Android or on Windows
 labels: [bug]
 body:
   - type: textarea
@@ -12,7 +12,7 @@ body:
   - type: input
     id: phone
     attributes:
-      label: Phone and Android version
+      label: Phone and Android version, or PC and Windows version
       placeholder: Galaxy S26, Android 16
     validations:
       required: true
@@ -20,11 +20,11 @@ body:
     id: version
     attributes:
       label: Version of Seewetter
-      description: At the bottom of Customize > More settings
+      description: "On Android: at the bottom of Customize > More settings. On Windows: About Seewetter, in the settings"
       placeholder: "1.7"
     validations:
       required: true
   - type: input
     id: more
     attributes:
-      label: Home screen app and size of the widget, if it is about the widget
+      label: On Android, home screen app and size of the widget, if it is about the widget

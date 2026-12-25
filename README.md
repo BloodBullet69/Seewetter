@@ -3,16 +3,24 @@
 </p>
 
 <p align="center">
-  A living pixel lake for your Android home screen. It shows what the weather is like where you are.
+  A living pixel lake for your Android home screen.<br>One look, and you know what the weather is like.
+</p>
+
+<h3 align="center">
+  <a href="https://github.com/BloodBullet69/Seewetter/releases/latest">Download for Android 16 and newer</a>
+</h3>
+
+<p align="center">
+  A free widget. No account, no ads.
 </p>
 
 <p align="center">
-  <a href="https://github.com/BloodBullet69/Seewetter/releases/latest"><b>Download for Android 16 and newer</b></a>
+  New: the same lake as a <a href="#the-same-lake-on-windows">live wallpaper for Windows 11</a>, in an early version.
 </p>
 
 https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
 
-*Seewetter* is German for "lake weather". The light of the hour, clouds, rain, snow and fog, the season and the real phase of the moon: one look at the lake, and you know.
+*Seewetter* is German for "lake weather". The lake follows the light of the hour, clouds, rain, snow and fog, the season and the real phase of the moon.
 
 <p align="center">
   <img src="docs/images/phones.png" width="100%" alt="Three phones: widgets on the home screen, the weather page with a sunny Sunday, and the settings in which every part of the widget can be tapped">
@@ -36,10 +44,26 @@ https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
 
 Deer come out of the fog, ducks bring their ducklings, geese leave in autumn. There is a rainbow when sun and rain meet, and a Christmas tree in December. All of it follows from date, hour and weather, and it is rare enough to be a surprise.
 
+## The same lake on Windows
+
+<img src="docs/images/windows.png" width="100%" alt="The lake at sunset as the wallpaper of two monitors, behind the desktop icons; temperature and the coming hours are on the main one">
+
+The lake now also lives on the PC, behind the icons of your desktop. It is not a film: the picture is drawn anew five times a second, from the hour, the weather and the season at the place you choose.
+
+- **On every screen.** Temperature and the coming hours are on the main one, and you move them to where you want them.
+- **It rests** when windows cover it, during full-screen games and while the PC is locked.
+- **Your own wallpaper stays as it is.** Quit Seewetter, and you see it again.
+
+This is an early version, tried on one PC so far. It is not signed, so Windows will probably warn you at the first start; the steps say what that means and how to go on. A Windows update may stop the lake from showing one day.
+
+**[Download for Windows 11 and first steps](windows/README.md#install)**
+
 ## Install
 
-1. On your phone, open the [latest release](https://github.com/BloodBullet69/Seewetter/releases/latest), scroll to **Assets** and tap the file ending in **.apk** (not "Source code"). You need Android 16 or newer.
-2. Open the downloaded file. If the phone says that it cannot install unknown apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**. If a Samsung phone stops it with *Auto Blocker*, turn that off under Settings > Security and privacy, install, then turn it on again.
+This is for the Android app. For a PC, see [Seewetter for Windows](windows/README.md#install).
+
+1. On your phone, open the [latest release](https://github.com/BloodBullet69/Seewetter/releases/latest), scroll to **Assets** and tap the file ending in **.apk** (not "Source code"). You need Android 16 or newer; on a Samsung phone, Settings > About phone > Software information tells you.
+2. Open the downloaded file. If the phone says that it cannot install unknown apps from this source, tap **Settings**, turn on **Allow from this source**, go back and tap **Install**. If a Samsung phone stops it with *Auto Blocker*, that is because Seewetter does not come from an app store: turn Auto Blocker off under Settings > Security and privacy, install, then turn it on again.
 3. Open Seewetter, tap **Add to home screen** and answer three short questions.
 
 **Update:** Seewetter does not update itself. Download the new APK and open it; widgets and settings stay.
@@ -52,15 +76,19 @@ Deutsche Anleitung: [ANLEITUNG.md](ANLEITUNG.md)
 
 ## Privacy
 
-No account, no ads, no tracking. Two things are sent to Open-Meteo: your approximate position, and what you type into the place search. If the widget follows you, Android's location service is asked for the name of the place. Everything else stays on your phone.
+No account, no ads, no tracking.
 
-**Permissions:** *Location* (approximate, optional) for the weather where you are; you can choose a place by name instead. *Allow all the time* only if the widget should follow you while the app is closed. *Internet* to fetch the weather. *Alarms* so that the picture keeps up with the clock; they never wake the phone.
+**On Android,** two things are sent to Open-Meteo: your approximate position, and what you type into the place search. If the widget follows you, Android's location service is asked for the name of the place. Everything else stays on your phone.
+
+**Permissions on Android:** *Location* (approximate, optional) for the weather where you are; you can choose a place by name instead. *Allow all the time* only if the widget should follow you while the app is closed. *Internet* to fetch the weather. *Alarms* so that the picture keeps up with the clock; they never wake the phone.
+
+**On Windows,** Open-Meteo gets the position of the place you choose, rounded to about a kilometer, and what you type into the place search, with your language. The program does not ask Windows where you are. Everything else stays on your PC.
 
 ## For developers
 
 ### Build
 
-You need JDK 17 and the Android SDK. Put its path into `local.properties` (`sdk.dir=...`) or set `ANDROID_HOME`.
+For the Android app you need JDK 17 and the Android SDK. Put its path into `local.properties` (`sdk.dir=...`) or set `ANDROID_HOME`.
 
 ```
 ./gradlew :scene:test :weather:test
@@ -74,13 +102,14 @@ You need JDK 17 and the Android SDK. Put its path into `local.properties` (`sdk.
 | `scene` | Draws the lake. Plain Kotlin without Android, four colors per picture. |
 | `weather` | Fetches the forecast from Open-Meteo and makes sense of it. |
 | `app` | The widget, the weather page and the settings. The widget is a Remote Compose document that the launcher plays by itself. |
+| `windows` | The lake for the Windows desktop, with the same `scene` and `weather`. It is built on its own, see [windows](windows/README.md#for-developers). |
 | `preview` | Renders pictures on the computer: `./gradlew :preview:installDist`, then `preview/build/install/preview/bin/preview <folder> [scale] [widget]`. |
 
 How the lake decides what to show is written down in [docs/scene.md](docs/scene.md), the rest in [docs](docs): [weather page](docs/weather-page.md), [weather sources](docs/weather-sources.md) compared with measurements, and [notes on the widget](docs/widget-notes.md) in Remote Compose. How to help: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Another language
 
-Copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-sv` for Swedish, for example) and translate it; the app then offers the language by itself. Right-to-left and non-Latin scripts have not been tested yet.
+For the Android app, copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-sv` for Swedish, for example) and translate it; the app then offers the language by itself. Right-to-left and non-Latin scripts have not been tested yet. The Windows program has its words in its code; for a new language there, please open an issue first.
 
 All languages but English and German were translated with AI. If something sounds odd in yours, corrections are very welcome.
 
@@ -94,4 +123,4 @@ The code is under the [MIT license](LICENSE). Weather data, design and libraries
 
 **Design** inspired by [Pixel weather](https://chatcn.dev/docs/components/pixel-weather) by [Aaditya Chowdhury](https://x.com/AadiChowdhury7). Here is his [original post on X](https://x.com/AadiChowdhury7/status/2135593746108387464). Thank you!
 
-**Made with AI.** [BloodBullet69](https://github.com/BloodBullet69) had the idea, made the decisions and tried it all on a real phone. The code, the texts and this page were written with Claude, an AI by Anthropic. The pictures do not come from an image generator: the code of this project draws them pixel by pixel. There may still be mistakes. If you find one, please [open an issue](https://github.com/BloodBullet69/Seewetter/issues/new/choose).
+**Made with AI.** [BloodBullet69](https://github.com/BloodBullet69) had the idea, made the decisions and tried it on a real phone and a real PC. The code, the texts and this page were written with Claude, an AI by Anthropic. The pictures do not come from an image generator: the code of this project draws the lake pixel by pixel. There may still be mistakes. If you find one, please [open an issue](https://github.com/BloodBullet69/Seewetter/issues/new/choose).
