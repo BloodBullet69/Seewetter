@@ -82,10 +82,10 @@ enum class AmountInk { GLOW, WHITE, CALM }
 
 /** How hours are written. */
 enum class Clock(val label: (Int) -> String) {
-    GERMAN({ "$it Uhr" }), COLON({ "$it:00" }), ENGLISH({ "${(it + 11) % 12 + 1} ${if (it < 12) "am" else "pm"}" });
+    GERMAN({ "$it Uhr" }), COLON({ "$it:00" }), ENGLISH({ "${(it + 11) % 12 + 1} ${if (it < 12) Tongue.halves.first else Tongue.halves.second}" });
 
     /** To the minute. */
-    fun exact(time: java.time.LocalTime): String = if (this == ENGLISH) "${(time.hour + 11) % 12 + 1}:%02d ${if (time.hour < 12) "am" else "pm"}".format(java.util.Locale.ROOT, time.minute) else "${time.hour}:%02d".format(java.util.Locale.ROOT, time.minute)
+    fun exact(time: java.time.LocalTime): String = if (this == ENGLISH) "${(time.hour + 11) % 12 + 1}:%02d ".format(java.util.Locale.ROOT, time.minute) + if (time.hour < 12) Tongue.halves.first else Tongue.halves.second else "${time.hour}:%02d".format(java.util.Locale.ROOT, time.minute)
 }
 
 /** Colours that follow sun and weather, or one mood for the whole day. */

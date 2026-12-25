@@ -25,7 +25,8 @@ class DesktopTest {
 
     @Test
     fun `words are those of the app`() {
-        val folders = File("../../app/src/main/res").listFiles()!!.filter { File(it, "strings.xml").exists() }
+        val folders = File("../../app/src/main/res").listFiles()!!.filter { File(it, "strings.xml").exists() && it.name != "values-ar" }
+        // The desktop cannot write from right to left yet.
         assertEquals(Phrases.languages, folders.map { it.name.removePrefix("values").removePrefix("-").ifEmpty { "en" } }.toSet())
         for (folder in folders) {
             val texts = Regex("<string name=\"word_(\\w+)\">(.*?)</string>").findAll(File(folder, "strings.xml").readText()).associate { it.groupValues[1].uppercase() to it.groupValues[2].replace("\\'", "'") }

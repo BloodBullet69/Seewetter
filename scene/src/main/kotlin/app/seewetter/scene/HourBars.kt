@@ -211,6 +211,8 @@ object HourBars {
         val view = levels.view
         if (!view.bars) return
         val row = Row.of(card, view)
+        // Drawn on the picture turned round, so that the hours run from right to left.
+        if (Tongue.leftward) levels.turn()
         row.now?.let { now(levels, card, row, it) } ?: glow(levels, row)
         for (h in 0 until row.count) {
             if (h == row.now) continue
@@ -220,7 +222,9 @@ object HourBars {
         }
         Rain(card, view, row).draw(levels)
         suns(levels, card, row)
-        if (row.timed) marker(levels, card, row)
+        if (Tongue.leftward) levels.turn()
+        // The moon keeps its bright side.
+        if (row.timed) marker(levels, card, row, if (Tongue.leftward) view.mirrored(row.marker) else row.marker)
     }
 
     private fun now(levels: Levels, card: Card, row: Row, bar: Int) = lantern(levels, row.nowLeft, row.rows.base, row.nowWidth, row.height(bar), card.current?.wet == true, card.current?.snow == true)
@@ -308,8 +312,8 @@ object HourBars {
         halfSun(it, 3, 13, 3)
     }
 
-    private fun marker(levels: Levels, card: Card, row: Row) {
-        val cx = Math.round(row.marker).toFloat()
+    private fun marker(levels: Levels, card: Card, row: Row, at: Float) {
+        val cx = Math.round(at).toFloat()
         val cy = row.markerAt
         val scene = card.scene
         for (y in (cy - 15).toInt()..(cy + 13).toInt()) for (x in (cx - 13).toInt()..(cx + 13).toInt()) {

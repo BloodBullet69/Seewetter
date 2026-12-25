@@ -132,7 +132,7 @@ private fun Sheet(lake: @Composable (Modifier) -> Unit, share: Float, act: @Comp
         val above = if (wide) all.maxHeight else if (shown) (all.maxHeight * if (large) share * 0.6f else share).toInt() else 0
         val art = picture.measure(Constraints.fixed(half, above))
         val rest = words.measure(Constraints.fixed(half, if (wide) all.maxHeight else all.maxHeight - above))
-        layout(all.maxWidth, all.maxHeight) { art.place(0, 0); rest.place(if (wide) half else 0, if (wide) 0 else above) }
+        layout(all.maxWidth, all.maxHeight) { art.placeRelative(0, 0); rest.placeRelative(if (wide) half else 0, if (wide) 0 else above) }
     }
 }
 

@@ -110,7 +110,7 @@ internal object Signs {
             var x = view.right - view.margin + 1f - needed
             // What stands highest in the strip on a warm day keeps its distance. The time above the marker does so below
             // the signs; beside them it stands only a little higher than they end.
-            val baseline = minOf(220.5f, strip.barsTop - 3f, strip.timeTop + if (strip.time + 18f > x) -3f else 3f)
+            val baseline = minOf(220.5f, strip.barsTop - 3f, strip.timeTop + if ((if (Tongue.leftward) view.mirrored(strip.time) else strip.time) + 18f > x) -3f else 3f)
             return texts.mapIndexed { i, t -> Placed(notes[i].sign, CardText(t, x + INDENT, baseline, size, 3)).also { x += wide(t) + 9f } }
         }
         return emptyList()

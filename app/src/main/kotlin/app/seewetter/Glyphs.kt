@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** Signs of the app, drawn in the same large pixels as the lake. "#" is solid, "o" is half as strong. */
@@ -44,9 +45,10 @@ fun Pixels(glyph: Glyph, modifier: Modifier = Modifier, pixel: Dp = 2.dp, tint: 
     val columns = glyph.rows.maxOf { it.length }
     Canvas(modifier.size(pixel * columns, pixel * glyph.rows.size)) {
         // Whole screen pixels, or fine seams would shine through.
+        val turned = layoutDirection == LayoutDirection.Rtl && (glyph == Glyph.GO || glyph == Glyph.UNDO)
         val edge = Math.round(size.width / columns).toFloat().coerceAtLeast(1f)
         glyph.rows.forEachIndexed { y, row ->
-            row.forEachIndexed { x, c -> if (c == '#' || c == 'o') drawRect(tint, Offset(x * edge, y * edge), Size(edge, edge), alpha = if (c == '#') 1f else 0.55f) }
+            row.forEachIndexed { x, c -> if (c == '#' || c == 'o') drawRect(tint, Offset((if (turned) columns - 1 - x else x) * edge, y * edge), Size(edge, edge), alpha = if (c == '#') 1f else 0.55f) }
         }
     }
 }

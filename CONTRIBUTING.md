@@ -6,7 +6,7 @@ Bug reports, translations and ideas are welcome. For anything larger, please ope
 
 These steps are for the Android app. The words of the Windows program are in its code; for those, an issue with the better wording is enough.
 
-1. Copy `app/src/main/res/values/strings.xml` to `app/src/main/res/values-xx/strings.xml`, or correct a file that exists. All but English and German were translated with AI, so corrections by native speakers help a lot.
+1. Copy `app/src/main/res/values/strings.xml` to `app/src/main/res/values-xx/strings.xml`, or correct a file that exists. All but English, German and Arabic were translated with AI, so corrections by native speakers help a lot.
 2. The comments in the English file tell what the placeholders mean and where there is little room.
 3. Build the app and look at the settings, the weather page and the widget. Buttons and chips are the first places where long words are cut.
 

@@ -5,7 +5,10 @@ enum class Area { PLACE, NUMBER, SIGNS, SCENE, STRIP, RAIN }
 
 /** Where the parts of the widget are, in scene pixels. What is switched off or has nothing to show is missing. */
 object Areas {
-    class Field(val left: Float, val top: Float, val right: Float, val bottom: Float)
+    class Field(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+        /** Where it is once the strip runs from right to left. */
+        internal fun turned(view: View) = if (Tongue.leftward) Field(view.mirrored(right), top, view.mirrored(left), bottom) else this
+    }
 
     fun of(card: Card, view: View): Map<Area, Field> = buildMap {
         val look = card.scene.preferences.look
@@ -25,9 +28,9 @@ object Areas {
         if (view.bars) {
             val row = Row.of(card, view)
             val rain = Rain(card, view, row)
-            val bars = Field((if (row.timed) row.left(0) else row.nowLeft) - 4f, row.top, row.left(row.count - 1) + row.width + 4f, row.rows.hours + 3f)
+            val bars = Field((if (row.timed) row.left(0) else row.nowLeft) - 4f, row.top, row.left(row.count - 1) + row.width + 4f, row.rows.hours + 3f).turned(view)
             show(Area.STRIP, around(lines.filter { it.baseline >= SHORE && it.baseline <= row.rows.hours })?.let { both(bars, it) } ?: bars)
-            show(Area.RAIN, rain.field())
+            show(Area.RAIN, rain.field()?.turned(view))
         }
         val upper = listOfNotNull(this[Area.PLACE], this[Area.NUMBER], this[Area.SIGNS]?.takeIf { it.bottom < SHORE }).maxOfOrNull { it.bottom } ?: view.top.toFloat()
         val lower = listOfNotNull(this[Area.STRIP]?.top, this[Area.SIGNS]?.top?.takeIf { it > SHORE }).minOrNull() ?: (view.bottom + 1f)

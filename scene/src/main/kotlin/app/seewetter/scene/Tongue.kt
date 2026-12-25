@@ -94,6 +94,11 @@ object Tongue {
     @Volatile var rain: RainUnit = RainUnit.LITRES
     @Volatile var snow: SnowUnit = SnowUnit.CENTIMETRES
     @Volatile var wind: WindUnit = WindUnit.KMH
+    /** Whether the language is written from right to left. The coming hours then run that way, too. */
+    @Volatile var leftward: Boolean = false
+
+    /** What stands for morning and afternoon on a clock of twelve hours. */
+    @Volatile var halves: Pair<String, String> = "am" to "pm"
     @Volatile var translate: (Word, Array<out Any>) -> String = { word, about -> if (about.isEmpty()) word.german else word.german.format(Locale.ROOT, *about) }
 
     /** With the decimal sign of the language, and without zeros at the end. The digits are always those of the picture. */
@@ -101,6 +106,12 @@ object Tongue {
         val plain = "%.${decimals}f".format(Locale.ROOT, value)
         return (if ('.' in plain) plain.trimEnd('0').trimEnd('.') else plain).replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
     }
+
+    /** Keeps a number and its sign or unit in their order within a sentence that runs from right to left. */
+    fun whole(text: String): String = if (leftward) "\u2068$text\u2069" else text
+
+    /** An amount of rain or [snow] with its unit. */
+    fun measured(amount: String, snow: Boolean): String = whole(amount + " " + unit(snow))
 
     internal fun inches(snow: Boolean) = if (snow) this.snow == SnowUnit.INCHES else rain == RainUnit.INCHES
 
@@ -112,14 +123,14 @@ object Tongue {
     /** Rounded to steps of five when it is about [gusts], which nobody knows better. */
     fun speed(kmh: Float, gusts: Boolean = false): String {
         val (value, name) = when (wind) { WindUnit.KMH -> kmh to "km/h"; WindUnit.MS -> kmh / 3.6f to "m/s"; WindUnit.MPH -> kmh / MILE to "mph" }
-        return "${if (gusts && wind != WindUnit.MS) Math.round(value / 5f) * 5 else Math.round(value)} $name"
+        return whole("${if (gusts && wind != WindUnit.MS) Math.round(value / 5f) * 5 else Math.round(value)} $name")
     }
 
-    fun distance(metres: Float): String = when {
+    fun distance(metres: Float): String = whole(when {
         wind == WindUnit.MPH -> (metres / 1000f / MILE).coerceAtLeast(0.1f).let { number(it, if (it < 6f) 1 else 0) + " mi" }
         metres >= 1000f -> number(metres / 1000f, if (metres < 9_500f) 1 else 0) + " km"
         else -> "${maxOf(Math.round(metres / 50f), 1) * 50} m"
-    }
+    })
 
     private const val MILE = 1.609344f
 }

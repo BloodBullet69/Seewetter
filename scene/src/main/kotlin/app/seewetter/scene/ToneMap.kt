@@ -14,6 +14,9 @@ class View private constructor(val left: Int, val top: Int, val width: Int, val 
     val right: Int get() = left + width - 1
     val bottom: Int get() = top + height - 1
 
+    /** As far from the right edge as [x] is from the left one. */
+    internal fun mirrored(x: Float): Float = left + right + 1 - x
+
     /** Flat widgets show landscape and temperature only. */
     val flat: Boolean = height < 250
     val bars: Boolean = wantsBars && !flat && width >= NARROWEST
@@ -97,6 +100,9 @@ class Levels(val view: View, val data: ByteArray = ByteArray(view.width * view.h
     fun put(x: Int, y: Int, level: Int) {
         if (x in view.left..view.right && y in view.top..view.bottom) data[(y - view.top) * view.width + x - view.left] = level.toByte()
     }
+
+    /** Left becomes right. */
+    fun turn() { for (row in 0 until view.height) data.reverse(row * view.width, (row + 1) * view.width) }
 
     companion object {
         const val CLEAR: Byte = 4

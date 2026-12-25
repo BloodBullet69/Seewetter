@@ -44,7 +44,7 @@ internal class Rain(private val card: Card, private val view: View, private val 
     private fun label(spell: IntRange): Label {
         val sign = if (snowy(spell)) Sign.SNOW else Sign.RAIN
         val shape = if (Rows.large(size)) Signs.narrow(sign) else SMALL.getValue(sign)
-        val text = total(sum(spell), sign == Sign.SNOW) + " " + Tongue.unit(sign == Sign.SNOW)
+        val text = Tongue.measured(total(sum(spell), sign == Sign.SNOW), sign == Sign.SNOW)
         val before = shape[0].length + if (Rows.large(size)) 4 else 3
         val wide = before + card.measure(text, size)
         val middle = band(spell).let { it.first + it.last + 1 - wide } / 2

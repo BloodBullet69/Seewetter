@@ -152,7 +152,7 @@ private fun span(days: List<DayGlance>): String {
     return DateIntervalFormat.getInstance("MMMd", ULocale.forLocale(Locale.getDefault()).setKeywordValue("calendar", "gregorian").setKeywordValue("numbers", "latn")).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(DateInterval(at(days.first().date), at(days.last().date)))
 }
 private fun weekBegins() = java.time.temporal.WeekFields.of(Locale.getDefault()).firstDayOfWeek
-private fun signed(degrees: Int) = "$degrees°".replace('-', '−')
+private fun signed(degrees: Int) = Tongue.whole("$degrees°".replace('-', '−'))
 
 /**
  * The weather itself. The lake is the whole screen, and everything there is to know stands on its dark meadow. Pushed
@@ -261,7 +261,7 @@ fun WeatherPage(session: Session, widgets: List<Int>, visits: Int, wear: (Palett
         val far = with(density) { 48.dp.toPx() }
         val leafing = Modifier.pointerInput(Unit) {
             var gone = 0f
-            detectHorizontalDragGestures(onDragStart = { gone = 0f }, onDragEnd = { if (abs(gone) > far) leaf(gone < 0) }) { change, by -> change.consume(); gone += by }
+            detectHorizontalDragGestures(onDragStart = { gone = 0f }, onDragEnd = { if (abs(gone) > far) leaf((gone < 0) != Tongue.leftward) }) { change, by -> change.consume(); gone += by }
         }
         Box(Modifier.fillMaxSize().background(ground).then(leafing).scrollable(scroll, Orientation.Vertical, reverseDirection = true)) {
             Canvas(Modifier.fillMaxSize()) { frame?.let { lake(it, dot, strip, minOf(scroll.value, travel)) } }
@@ -321,8 +321,8 @@ private fun card(settings: WidgetSettings, forecast: Forecast?, outlook: Outlook
 
 private fun amount(day: DayGlance): String = when {
     !day.wet -> ""
-    day.snowy -> total(day.fresh, true) + " " + Tongue.unit(true)
-    day.litres >= 0.1f -> total(day.litres) + " " + Tongue.unit(false)
+    day.snowy -> Tongue.measured(total(day.fresh, true), true)
+    day.litres >= 0.1f -> Tongue.measured(total(day.litres), false)
     else -> ""
 }
 
@@ -366,7 +366,7 @@ private fun Header(lake: Lake, lettering: Lettering, dot: Int, strip: Int, spoke
                     paint.textSize = text.size * dot
                     paint.color = picture.palette[level(text)]
                     paint.textAlign = if (text.align == Align.RIGHT) Paint.Align.RIGHT else Paint.Align.LEFT
-                    canvas.nativeCanvas.drawText(text.text, (text.x - picture.view.left) * dot, (text.baseline - picture.view.top + strip) * dot, paint)
+                    canvas.nativeCanvas.drawText(text.drawn, (text.x - picture.view.left) * dot, (text.baseline - picture.view.top + strip) * dot, paint)
                 }
             }
             write { it.level }
@@ -518,9 +518,9 @@ private fun DrawScope.lines(rows: List<Int>, ground: Int?, dot: Int, palette: Pa
     if (ground != null) drawRect(colour, Offset(0f, ground * dot.toFloat()), Size(columns * dot.toFloat(), dot.toFloat()))
 }
 
-/** A dotted line down the left edge; it is denser where a week begins. */
+/** A dotted line down the edge where the day begins; it is denser where a week begins. */
 private fun DrawScope.fence(week: Boolean, dot: Int, palette: Palette) =
-    drawPoints((0 until (size.height / dot).toInt() step if (week) 2 else 4).map { Offset(dot / 2f, (it + 0.5f) * dot) }, PointMode.Points, Color(faint(palette, if (week) LINE else LINE * 0.7f)), dot.toFloat())
+    drawPoints((0 until (size.height / dot).toInt() step if (week) 2 else 4).map { Offset(if (Tongue.leftward) size.width - dot / 2f else dot / 2f, (it + 0.5f) * dot) }, PointMode.Points, Color(faint(palette, if (week) LINE else LINE * 0.7f)), dot.toFloat())
 
 /** How far the lines stand out from the ground. */
 private const val LINE = 0.85f
@@ -555,7 +555,7 @@ private fun Fall(part: Float, text: String, snow: Boolean, wide: Int, dot: Int, 
     Row(Modifier.padding(top = 3.dp), Arrangement.spacedBy(3.dp), Alignment.CenterVertically) {
         Pixels(if (snow) Glyph.FLAKE else Glyph.DROP, pixel = 1.dp, tint = MaterialTheme.colorScheme.secondary)
         // "0.4 mm" is longer than "0,4 L".
-        Small(text, bold = bold, size = if (text.length > 5 || text.endsWith("mm")) 10.5f else 12.5f)
+        Small(text, bold = bold, size = if (text.length > (if (Tongue.leftward) 7 else 5) || "mm" in text) 10.5f else 12.5f)
     }
 }
 
@@ -613,7 +613,7 @@ private fun Hours(hours: List<HourGlance>, chosen: Chosen, today: Boolean, zone:
                 }
                 // Half a sun on the ground where it rises or sets, as in the widget.
                 Canvas(Modifier.fillMaxWidth().height(with(density) { (5 * dot).toDp() })) {
-                    hour.sun?.let { part ->
+                    hour.sun?.let { if (Tongue.leftward) 1f - it else it }?.let { part ->
                         val from = ((size.width / dot * part).toInt() - 4).coerceIn(0, (size.width / dot).toInt() - 9)
                         SUN.forEachIndexed { y, row -> row.forEachIndexed { x, c -> if (c == '#') drawRect(Color(palette.glow), Offset((from + x) * dot.toFloat(), (y + 1) * dot.toFloat()), Size(dot.toFloat(), dot.toFloat())) } }
                     }
@@ -621,7 +621,7 @@ private fun Hours(hours: List<HourGlance>, chosen: Chosen, today: Boolean, zone:
                 // At midnight the new day introduces itself.
                 val newDay = today && i > 0 && hour.clock < hours[i - 1].clock
                 Box(Modifier.height(with(density) { ((sky - 4) * dot).toDp() }), Alignment.TopCenter) { Small(if (current) Word.NOW.told() else if (newDay) hour.time.atZone(zone).toLocalDate().short() else label(hour.clock), if (picked || newDay) Color.Unspecified else quiet, picked || newDay, 12f) }
-                if (falls) Box(Modifier.height(hanging(dot)), Alignment.TopCenter) { if (rain >= 0.05f) Fall(rain / 1.5f, total(rain, value.snow) + " " + Tongue.unit(value.snow), value.snow, wide, dot, palette, picked) }
+                if (falls) Box(Modifier.height(hanging(dot)), Alignment.TopCenter) { if (rain >= 0.05f) Fall(rain / 1.5f, Tongue.measured(total(rain, value.snow), value.snow), value.snow, wide, dot, palette, picked) }
             }
         }
     }

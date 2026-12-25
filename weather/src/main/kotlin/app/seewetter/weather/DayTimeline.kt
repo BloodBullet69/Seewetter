@@ -126,7 +126,7 @@ class DayTimeline(private val forecast: Forecast) {
         }
         // Of the hour that has begun only the rest is still to come.
         fun left(hour: Hour) = if (hour.time < moment) 1f - Duration.between(hour.time, moment).seconds / 3600f else 1f
-        fun sum(all: List<Hour>, snow: Boolean, value: (Hour) -> Float) = all.sumOf { (value(it) * left(it)).toDouble() }.toFloat().let { if (it < 0.15f) null else total(it, snow) + " " + Tongue.unit(snow) }
+        fun sum(all: List<Hour>, snow: Boolean, value: (Hour) -> Float) = all.sumOf { (value(it) * left(it)).toDouble() }.toFloat().let { if (it < 0.15f) null else Tongue.measured(total(it, snow), snow) }
         return listOfNotNull(
             note(Sign.THUNDER, { "" }) { it.code >= 95 },
             note(Sign.SNOW, { sum(it, true, ::fresh) }) { fresh(it) >= 0.05f },

@@ -14,8 +14,8 @@ android {
         applicationId = "app.seewetter"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 20
-        versionName = "1.7.1"
+        versionCode = 21
+        versionName = "1.8"
     }
     buildTypes {
         release {

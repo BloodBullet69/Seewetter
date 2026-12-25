@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -125,7 +127,7 @@ fun DrawScope.widget(picture: LivingPicture, frame: Bitmap?, lettering: Letterin
             paint.textAlign = when (text.align) { Align.LEFT -> Paint.Align.LEFT; Align.CENTER -> Paint.Align.CENTER; Align.RIGHT -> Paint.Align.RIGHT }
             fun write(level: Int) {
                 paint.color = picture.palette[level]
-                canvas.nativeCanvas.drawText(text.text, (text.x - view.left) * scale, (text.baseline - view.top) * scale, paint)
+                canvas.nativeCanvas.drawText(text.drawn, (text.x - view.left) * scale, (text.baseline - view.top) * scale, paint)
             }
             write(text.level)
             for (cut in text.cuts) canvas.nativeCanvas.run {
@@ -166,6 +168,12 @@ private class Camera(val scale: Float, val x: Float, val y: Float) {
  */
 @Composable
 fun Stage(shot: Shot?, lettering: Lettering, chosen: Area?, inviting: Boolean, modifier: Modifier = Modifier, choose: (Area) -> Unit) {
+    // Everything here follows the picture, which counts from the left in every language.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Scenery(shot, lettering, chosen, inviting, modifier, choose) }
+}
+
+@Composable
+private fun Scenery(shot: Shot?, lettering: Lettering, chosen: Area?, inviting: Boolean, modifier: Modifier, choose: (Area) -> Unit) {
     val picture = shot?.picture
     val frame by frames(picture, shot?.from, shot?.soft == true)
     // The frames light up one after the other when the page opens, and are quiet from then on.

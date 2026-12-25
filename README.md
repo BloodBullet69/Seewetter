@@ -109,9 +109,9 @@ How the lake decides what to show is written down in [docs/scene.md](docs/scene.
 
 ### Another language
 
-For the Android app, copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-sv` for Swedish, for example) and translate it; the app then offers the language by itself. Right-to-left and non-Latin scripts have not been tested yet. The Windows program has its words in its code; for a new language there, please open an issue first.
+For the Android app, copy `app/src/main/res/values/strings.xml` to `values-xx` (`values-sv` for Swedish, for example) and translate it; the app then offers the language by itself. Right-to-left scripts work, too; the letters of Asian languages have not been tested yet. The Windows program has its words in its code; for a new language there, please open an issue first.
 
-All languages but English and German were translated with AI. If something sounds odd in yours, corrections are very welcome.
+Arabic was translated by [Hussain96o](https://github.com/Hussain96o). All other languages but English and German were translated with AI. If something sounds odd in yours, corrections are very welcome.
 
 ## License
 

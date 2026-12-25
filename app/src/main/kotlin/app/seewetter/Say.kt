@@ -8,6 +8,7 @@ import android.icu.util.LocaleData
 import android.icu.util.ULocale
 import android.os.LocaleList
 import android.text.format.DateFormat
+import android.view.View
 import androidx.annotation.StringRes
 import app.seewetter.scene.Clock
 import app.seewetter.scene.Look
@@ -16,6 +17,7 @@ import app.seewetter.scene.RainUnit
 import app.seewetter.scene.SnowUnit
 import app.seewetter.scene.Tongue
 import app.seewetter.scene.WindUnit
+import java.text.DateFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -57,6 +59,9 @@ class SeewetterApp : Application() {
         val asked = getSystemService(LocaleManager::class.java).run { listOf(applicationLocales, systemLocales) }.flatMap { list -> List(list.size()) { list[it] } }
         words = createConfigurationContext(Configuration().apply { setLocales(LocaleList(*asked.distinct().toTypedArray())) })
         Tongue.locale = spoken
+        Tongue.leftward = words.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        // Latin letters are at home in the clocks of all other languages here.
+        Tongue.halves = if (Tongue.leftward) DateFormatSymbols.getInstance(spoken).amPmStrings.let { it[0] to it[1] } else "am" to "pm"
         // What has been chosen here counts first, then the settings of the phone, then what is usual in the country. German goes with litres and kilometres everywhere.
         val store = Store(this)
         val (inches, miles) = if (german()) false to false else when (home().getUnicodeLocaleType("ms")) {

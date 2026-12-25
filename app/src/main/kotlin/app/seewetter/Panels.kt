@@ -144,7 +144,8 @@ fun <T> samples(session: Session, options: List<T>, width: Float, ratio: Float, 
 
 private fun WidgetSettings.look(change: Look.() -> Look) = copy(preferences = preferences.copy(look = preferences.look.change()))
 
-private val stripCut: Cut = { picture, areas, high -> picture.view.left.toFloat() to (areas[Area.STRIP]?.top?.minus(2f) ?: (picture.view.bottom + 1 - high)) }
+/** The strip from where it begins; what is too far to the right is moved back into the picture. */
+private val stripCut: Cut = { picture, areas, high -> (if (Tongue.leftward) picture.view.right else picture.view.left).toFloat() to (areas[Area.STRIP]?.top?.minus(2f) ?: (picture.view.bottom + 1 - high)) }
 private val houseCut: Cut = { picture, _, _ -> picture.view.right - 122f to 84f }
 
 // ---- Common ----------------------------------------------------------------------------------------------------------
@@ -334,7 +335,7 @@ fun NumberPanel(session: Session) {
     Question(say(R.string.size)) {
         Pictures(sizes, look.digits, samples(session, sizes.map { it.first }, 150f, 1.35f, cut = { p, _, _ -> p.view.right.toFloat() to p.view.top.toFloat() }) { size -> look { copy(digits = size, signs = SignSpot.NONE) } }, settings.lettering, 3, 1.35f) { session.look { copy(digits = it) } }
     }
-    Question(say(R.string.unit)) { Choice(listOf(false to "°C", true to "°F"), settings.fahrenheit) { on -> session.change { it.copy(fahrenheit = on) } } }
+    Question(say(R.string.unit)) { Choice(listOf(false to Tongue.whole("°C"), true to Tongue.whole("°F")), settings.fahrenheit) { on -> session.change { it.copy(fahrenheit = on) } } }
     Question(say(R.string.felt_temperature)) {
         Choice(listOf(null to say(R.string.off), FeltSpot.LEFT to say(R.string.left), FeltSpot.NUMBER to say(R.string.below_number)), if (settings.felt) look.feltSpot else null) { spot -> session.change(fetch = spot != null && !settings.felt) { it.copy(felt = spot != null).look { copy(feltSpot = spot ?: feltSpot) } } }
         if (settings.felt) Sizes(textSizes, look.feltSize, say(R.string.felt_temperature)) { session.look { copy(feltSize = it) } }
@@ -545,7 +546,7 @@ fun RainPanel(session: Session, shot: Shot?, toStrip: () -> Unit) {
         // The full picture comes first: where it has rain, that is where all of them look.
         val spot = remember(session.id) { floatArrayOf(Float.NaN) }
         Pictures(kinds, look.rainInfo, samples(session, kinds.map { it.first }.reversed(), 160f, 1.9f, true, cut = { p, areas, high ->
-            areas[Area.RAIN]?.let { spot[0] = it.left + 40f }
+            areas[Area.RAIN]?.let { spot[0] = if (Tongue.leftward) it.right - 40f else it.left + 40f }
             (if (spot[0].isNaN()) p.view.left + 20f else spot[0] - 80f) to (areas[Area.STRIP]?.bottom ?: p.view.bottom.toFloat()) - high * 0.46f
         }) { look { copy(rainInfo = it) } }, settings.lettering, 2, 1.9f) { session.look { copy(rainInfo = it) } }
     }
@@ -665,7 +666,7 @@ fun MorePanel(session: Session, widgets: List<Int>, missing: Boolean, add: () ->
     Question(say(R.string.units), hint = say(R.string.for_all_widgets)) {
         val seen = remember(session.news, settings.fahrenheit) { Triple(Tongue.rain, Tongue.snow, Tongue.wind) }
         Text(say(R.string.temperature), style = MaterialTheme.typography.bodyMedium)
-        Choice(listOf(false to "°C", true to "°F"), settings.fahrenheit) { warm -> session.measure { for (one in LakeWidget.ids(context)) change(one) { it.copy(fahrenheit = warm) } } }
+        Choice(listOf(false to Tongue.whole("°C"), true to Tongue.whole("°F")), settings.fahrenheit) { warm -> session.measure { for (one in LakeWidget.ids(context)) change(one) { it.copy(fahrenheit = warm) } } }
         Text(say(R.string.rain), style = MaterialTheme.typography.bodyMedium)
         Choice(listOf(RainUnit.LITRES to say(R.string.unit_litres), RainUnit.MILLIMETRES to "mm", RainUnit.INCHES to say(R.string.unit_inches)), seen.first) { session.measure { rain = it } }
         Text(say(R.string.snow), style = MaterialTheme.typography.bodyMedium)

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An ordinary layout around the picture, see Painter.framed. -->
+<!-- An ordinary layout around the picture, see Painter.framed. The area to tap on is placed from the left in every language. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/frame"
     android:layout_width="match_parent"
-    android:layout_height="match_parent" />
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr" />

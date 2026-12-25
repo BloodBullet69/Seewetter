@@ -211,7 +211,7 @@ object WidgetDocument {
                 }
                 fun write(level: Int) {
                     writer.painter.setAntiAlias(true).setColor(living.palette[level]).setTextSize(text.size * scale).setTypeface(family, if (lettering == Lettering.BOLD) 700 else 400, false).commit()
-                    canvas.drawTextAnchored(text.text, x, middle, pan, 0f, 0)
+                    canvas.drawTextAnchored(text.drawn, x, middle, pan, 0f, 0)
                 }
                 write(text.level)
                 for (cut in text.cuts) {

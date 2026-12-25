@@ -140,7 +140,7 @@ object Painter {
     private val EXAMPLE_RAIN = listOf(0.4f, 1.2f, 0.8f, 0.6f)
 
     private fun exampleNotes(hour: Int, wanted: Set<Sign>) =
-        listOf(Note(Sign.RAIN, total(3f) + " " + Tongue.unit(false), from = (hour + 3) % 24), Note(Sign.WIND, Tongue.speed(50f, gusts = true)), Note(Sign.THUNDER, null, from = (hour + 4) % 24), Note(Sign.SNOW, total(4f, true) + " " + Tongue.unit(true)), Note(Sign.UV, "UV 7")).filter { it.sign in wanted }.take(3)
+        listOf(Note(Sign.RAIN, Tongue.measured(total(3f), false), from = (hour + 3) % 24), Note(Sign.WIND, Tongue.speed(50f, gusts = true)), Note(Sign.THUNDER, null, from = (hour + 4) % 24), Note(Sign.SNOW, Tongue.measured(total(4f, true), true)), Note(Sign.UV, "UV 7")).filter { it.sign in wanted }.take(3)
 
     fun measure(lettering: Lettering): (String, Float) -> Float {
         val paper = android.graphics.Paint().apply { typeface = lettering.typeface; textSize = 100f }

@@ -264,11 +264,11 @@ fun Studio(session: Session, widgets: List<Int>, wear: (Palette) -> Unit, change
             val picture = middle.measure(block(if (wide) all.maxHeight - head.height else height.roundToPx()))
             val rest = below.measure(block(all.maxHeight - foot.height - if (wide) 0 else head.height + picture.height))
             layout(all.maxWidth, all.maxHeight) {
-                head.place(0, 0)
-                picture.place(0, head.height)
+                head.placeRelative(0, 0)
+                picture.placeRelative(0, head.height)
                 val side = if (wide) half else 0
-                rest.place(side, if (wide) 0 else head.height + picture.height)
-                foot.place(side, all.maxHeight - foot.height)
+                rest.placeRelative(side, if (wide) 0 else head.height + picture.height)
+                foot.placeRelative(side, all.maxHeight - foot.height)
             }
         }
     }

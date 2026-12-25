@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.seewetter.scene.LivingPicture
@@ -203,7 +204,7 @@ fun Aside(name: String, modifier: Modifier = Modifier, glyph: Glyph? = null, act
     Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
 }
 
-/** A thin bar at the right edge as long as there is more than fits: without it nobody would look for the rest. */
+/** A thin bar at the edge where lines end, as long as there is more than fits: without it nobody would look for the rest. */
 @Composable
 fun Modifier.scrollbar(scroll: ScrollState): Modifier {
     val ink = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
@@ -214,7 +215,7 @@ fun Modifier.scrollbar(scroll: ScrollState): Modifier {
             val (wide, air) = 3.dp.toPx() to 6.dp.toPx()
             val way = size.height - 2 * air
             val long = (way * size.height / (size.height + more)).coerceAtLeast(28.dp.toPx())
-            drawRoundRect(ink, Offset(size.width - air - wide, air + (way - long) * scroll.value / more), Size(wide, long), CornerRadius(wide / 2))
+            drawRoundRect(ink, Offset(if (layoutDirection == LayoutDirection.Rtl) air else size.width - air - wide, air + (way - long) * scroll.value / more), Size(wide, long), CornerRadius(wide / 2))
         }
     }
 }

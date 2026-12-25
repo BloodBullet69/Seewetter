@@ -20,6 +20,12 @@ class CardText(val text: String, val x: Float, val baseline: Float, val size: Fl
 
     fun inked(level: Int, cuts: List<Cut>) = CardText(text, x, baseline, size, level, align, cuts)
 
+    /** As it is to be drawn: a line in a language that runs from right to left does so even if it begins with a number. */
+    val drawn: String get() = if (Tongue.leftward && text.any { it in '\u0590'..'\u08FF' }) "\u200F$text" else text
+
+    /** The same on the other side of the picture. */
+    internal fun mirrored(view: View) = CardText(text, view.mirrored(x), baseline, size, level, when (align) { Align.LEFT -> Align.RIGHT; Align.CENTER -> Align.CENTER; Align.RIGHT -> Align.LEFT }, cuts)
+
     /** Left edge, if a letter is [em] times as wide as high on average. */
     fun left(em: Float = 0.52f): Float = x - when (align) { Align.LEFT -> 0f; Align.CENTER -> 0.5f; Align.RIGHT -> 1f } * text.length * size * em
 }
@@ -138,8 +144,9 @@ class Card(
     }
 
     /** All that is written at the bars and below them. */
-    private fun strip(view: View): List<CardText> = buildList {
-        if (!view.bars) return@buildList
+    private fun strip(view: View): List<CardText> = if (!view.bars) emptyList() else written(view).let { all -> if (Tongue.leftward) all.map { it.mirrored(view) } else all }
+
+    private fun written(view: View): List<CardText> = buildList {
         val look = scene.preferences.look
         val row = Row.of(this@Card, view)
         if (row.timed) add(CardText(look.clock.label(selected), row.time, row.timeAt, Row.TIME, 3, Align.CENTER))
@@ -151,7 +158,7 @@ class Card(
     private companion object {
         /** So many columns a line of weather may take beside signs. */
         private const val FAR = 106f
-        private val TIME = Regex(" \\d+:\\d\\d( [ap]m)?$")
+        private val TIME = Regex(" \\d+:\\d\\d( ([ap]m|[صم]))?$")
 
         /** Average width of a letter in relation to its size, on the safe side; broad lettering needs more. */
         const val LETTER = 0.56f
