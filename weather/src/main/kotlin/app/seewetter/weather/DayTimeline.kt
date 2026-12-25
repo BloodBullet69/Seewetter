@@ -53,6 +53,21 @@ class DayTimeline(private val forecast: Forecast) {
         )
     }
 
+    /**
+     * The same for a lake that runs on all the time, where nothing may jump: sunrise and sunset are those of the day
+     * whose noon is nearest, counted from this moment. So neither midnight nor the change to summer time moves the sun.
+     */
+    fun live(moment: Instant, preferences: Preferences = Preferences()): SceneState {
+        val scene = scene(moment, preferences)
+        fun until(other: Instant) = Duration.between(moment, other).toMillis() / 3_600_000f
+        val sun = (-1L..1L).map { days ->
+            val day = scene.date.plusDays(days)
+            val known = forecast.sun[day] ?: nearestSun(day)
+            if (known.set <= known.rise) momentOf(day, 12).let { Sun(it, it) } else known
+        }.minBy { abs(until(it.rise) + until(it.set)) }
+        return scene.copy(sunrise = scene.hour + until(sun.rise), sunset = scene.hour + until(sun.set))
+    }
+
     /** Beyond the forecast the nearest known day has to do, moved to the day asked for. */
     private fun nearestSun(day: LocalDate): Sun {
         val (known, sun) = forecast.sun.entries.minBy { abs(it.key.toEpochDay() - day.toEpochDay()) }
@@ -77,10 +92,10 @@ class DayTimeline(private val forecast: Forecast) {
         }
     }
 
-    /** The [count] hours after clock hour [after] of [day], fewer when the forecast ends before; null when hardly any are left. */
-    fun ahead(day: LocalDate, after: Int, count: Int): List<HourValue>? {
+    /** The [count] hours after clock hour [after] of [day], fewer when the forecast ends before; null when hardly any are left, fewer than [least]. */
+    fun ahead(day: LocalDate, after: Int, count: Int, least: Int = 8): List<HourValue>? {
         val steps = (after + 1..after + count).takeWhile { momentOf(day.plusDays(it / 24L), it % 24) <= hours.last().time }
-        if (steps.size < 8) return null
+        if (steps.size < least) return null
         val days = steps.map { it / 24L }.distinct().associateWith { bars(day.plusDays(it)) }
         return steps.map { days.getValue(it / 24L)[it % 24] }
     }

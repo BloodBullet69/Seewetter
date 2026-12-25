@@ -6,6 +6,7 @@ import kotlin.math.hypot
 /**
  * Where the bars of a card stand and what is written at them. In the bars of a day the marker glides from left to
  * right. Looking ahead there is none: the row begins with a glowing bar of its own for now, which has the number -1.
+ * Without a marker the bar of the hour glows instead, see [Card.marked].
  * [amounts] is the size of the amounts of rain, for which the row is drawn in by [squeeze]. With [signs] above it the
  * strip keeps a row of the meadow free.
  */
@@ -15,25 +16,31 @@ internal class Row private constructor(private val card: Card, private val view:
     private val room = view.width - 2 * view.margin - 2
 
     /** Bars that have room beside the one for now; twelve hours fill the row with broad bars. */
-    val count: Int = if (ahead) minOf(card.hours.size, room / (if (look.strip == Strip.HOURLY || view.width >= 230) 10 else 7) - 1) else 24
+    val places: Int = if (ahead) minOf(card.reach, room / (if (look.strip == Strip.HOURLY || view.width >= 230) 10 else 7) - 1) else 24
+
+    /** Bars there are: the last places stay empty when less is known. */
+    val count: Int = minOf(card.hours.size, places)
 
     /** Distance from one hour to the next. */
-    val pitch: Int = if (ahead) (room - 2 * squeeze - 6).let { free -> (free / count).let { if (it * count + barWidth(it) > free + 6) it - 1 else it } } else minOf(view.pitch, (view.width - 26 - 2 * squeeze) / 23)
+    val pitch: Int = if (ahead) (room - 2 * squeeze - 6).let { free -> (free / places).let { if (it * places + barWidth(it) > free + 6) it - 1 else it } } else minOf(view.pitch, (view.width - 26 - 2 * squeeze) / 23)
     val width: Int = barWidth(pitch)
-    private val start = if (ahead) view.left + (view.width - count * pitch - width - 2) / 2 + 2 + pitch else view.left + (view.width - 23 * pitch - width) / 2
+    private val start = if (ahead) view.left + (view.width - places * pitch - width - 2) / 2 + 2 + pitch else view.left + (view.width - 23 * pitch - width) / 2
 
     /** What the strip should have room for, and what the widget has room for. */
     private val fall = Rain.fall(card, count, pitch)
     val rows: Rows = Rows.fitting(card, view, fall, signs)
     private fun ground(signs: Boolean) = Rows.wanted(card, view.height, fall, signs).end - SCENE_HEIGHT + 2
 
+    /** The bar that glows because it stands for now, or null where the marker tells the time. */
+    val now: Int? = if (ahead) -1 else if (card.marked) null else card.selected
+
     /** Middle of the marker, or of the bar for now. */
-    val marker: Float = center(if (ahead) -1f else card.position)
+    val marker: Float = center(now?.toFloat() ?: card.position)
     val time: Float = marker.coerceIn(view.left + view.margin + 13f, view.right - view.margin - 13f)
 
     private val bars = card.hours.take(count)
-    private val now = card.current?.temperature ?: card.scene.temperature
-    private fun warmth(bar: Int) = if (bar < 0) now else bars[bar].temperature
+    private val warmthNow = card.current?.temperature ?: card.scene.temperature
+    private fun warmth(bar: Int) = if (bar == now) warmthNow else bars[bar].temperature
     private val all = if (ahead) -1 until count else 0 until count
     private val low = all.minOf(::warmth)
 
@@ -55,7 +62,7 @@ internal class Row private constructor(private val card: Card, private val view:
     fun height(bar: Int): Int {
         val full = rows.shortest + (warmth(bar) - low) / span * (rows.tallest - rows.shortest)
         // The bars of a day duck under the marker as it passes.
-        return Math.round(if (ahead) full else full * smooth(7.5f, 17.5f, abs(center(bar) - marker)))
+        return Math.round(if (now != null) full else full * smooth(7.5f, 17.5f, abs(center(bar) - marker)))
     }
 
     /** In the simple strip the hours that are over are bright. With numbers day is bright and night is dark. */
@@ -82,14 +89,14 @@ internal class Row private constructor(private val card: Card, private val view:
     fun hours(): List<CardText> = buildList {
         val said = card.measure(Word.NOW.say(), 8f)
         val here = within(marker, said)
-        if (ahead) add(CardText(Word.NOW.say(), here, rows.hours, 8f, 3, Align.CENTER))
+        if (now != null) add(CardText(Word.NOW.say(), here, rows.hours, 8f, 3, Align.CENTER))
         for (bar in ticks) {
             // The time above the marker need not be repeated right below it.
-            if (!ahead && card.clock(bar) == card.selected) continue
+            if (timed && card.clock(bar) == card.selected) continue
             val wide = em(hour(bar)) * 7.6f
             val x = within(center(bar), wide)
             // Too close together it would read "jetzt 15 Uhr", as if that were the time.
-            if (ahead && x - wide / 2 < here + said / 2 + if (brief) 1f else 9f) continue
+            if (now != null && x - wide / 2 < here + said / 2 + (if (brief) 1f else 9f) && x + wide / 2 + 5f > here - said / 2) continue
             add(CardText(hour(bar), x, rows.hours, 7.6f, 2, Align.CENTER))
         }
     }
@@ -106,9 +113,9 @@ internal class Row private constructor(private val card: Card, private val view:
         val texts = shown.map { written(it) + sign }
         // Sized for the widest number, or at least for two figures: wider ones then leave out their neighbours.
         val usual = if (hourly) maxOf(fitting(texts.maxOf(::em)).takeIf { it >= 5f } ?: fitting(1.14f), 5f) else wanted.size
-        fun told(bar: Int) = if (bar < 0) written(card.degrees(now)) + sign else texts[bar]
+        fun told(bar: Int) = if (bar == now) written(card.degrees(warmthNow)) + sign else texts[bar]
         val spread = shown.max() - shown.min() >= 2
-        fun extreme(bar: Int) = bar < 0 || spread && (shown[bar] == shown.min() || shown[bar] == shown.max())
+        fun extreme(bar: Int) = bar == now || spread && (shown[bar] == shown.min() || shown[bar] == shown.max())
         fun text(bar: Int): CardText {
             val size = if (extreme(bar) && !hourly) usual * 1.08f else usual
             val wide = em(told(bar)) * size
@@ -122,10 +129,10 @@ internal class Row private constructor(private val card: Card, private val view:
             val new = text(bar ?: return)
             val wide = em(new.text) * new.size
             // In the bars of a day the marker and its time come first.
-            if (!ahead && (abs(new.x - marker) < 11f + wide / 2 || abs(new.x - time) < 17f + wide / 2 && new.baseline - new.size < timeAt + 2.5f)) return
+            if (timed && (abs(new.x - marker) < 11f + wide / 2 || abs(new.x - time) < 17f + wide / 2 && new.baseline - new.size < timeAt + 2.5f)) return
             if (chosen.values.none { abs(it.x - new.x) < (em(it.text) * it.size + wide) / 2 + if (hourly) 0.8f else 4f }) chosen[bar] = new
         }
-        if (ahead) choose(-1)
+        choose(now)
         // Of several equal hours the one with its time below says most.
         if (spread) for (value in listOf(shown.min(), shown.max())) shown.indices.filter { shown[it] == value }.let { same -> choose(same.firstOrNull { it in ticks } ?: same[same.size / 2]) }
         val extremes = chosen.keys.toSet()
@@ -138,19 +145,22 @@ internal class Row private constructor(private val card: Card, private val view:
 
     /** In the bars of a day the time stands above them all; looking ahead the bar for now needs none. */
     val timeAt: Float = minOf(rows.marker - 18.5f, rows.base - rows.tallest - 2f)
-    val timed: Boolean get() = !ahead
+    val timed: Boolean get() = now == null
 
     /** Middle of the marker. */
     val markerAt: Float = rows.marker
 
     /** The highest row that bars and numbers may reach, whatever the weather, and that of the time. */
     val barsTop: Float = rows.base - rows.tallest - Rows.above(look)
-    val timeTop: Float = if (ahead) barsTop else timeAt - TIME * 0.76f
+    val timeTop: Float = if (now != null) barsTop else timeAt - TIME * 0.76f
     val top: Float = minOf(barsTop, timeTop)
 
-    /** The bar for now is a little broader than the others, on the side where there is none. */
-    val nowLeft: Int get() = left(-1) - 2
-    val nowWidth: Int get() = width + 2
+    /** The first bar is a little broader than the others when it is the one for now, on the side where there is none. */
+    val nowLeft: Int get() = if (ahead) left(-1) - 2 else left(now ?: 0)
+    val nowWidth: Int get() = if (ahead) width + 2 else width
+
+    /** Columns from the first place for a bar to the end of the last one, whether there is a bar or not. */
+    val across: IntRange get() = (if (ahead) nowLeft else left(0)) until left(places - 1) + width
 
     companion object {
         /** Size of the time above the marker. */
@@ -201,8 +211,9 @@ object HourBars {
         val view = levels.view
         if (!view.bars) return
         val row = Row.of(card, view)
-        if (row.timed) glow(levels, row) else now(levels, card, row)
+        row.now?.let { now(levels, card, row, it) } ?: glow(levels, row)
         for (h in 0 until row.count) {
+            if (h == row.now) continue
             val value = card.hours[h]
             val height = row.height(h)
             bar(levels, row.left(h), row.rows.base, row.width, height, row.bright(h), value)
@@ -212,7 +223,7 @@ object HourBars {
         if (row.timed) marker(levels, card, row)
     }
 
-    private fun now(levels: Levels, card: Card, row: Row) = lantern(levels, row.nowLeft, row.rows.base, row.nowWidth, row.height(-1), card.current?.wet == true, card.current?.snow == true)
+    private fun now(levels: Levels, card: Card, row: Row, bar: Int) = lantern(levels, row.nowLeft, row.rows.base, row.nowWidth, row.height(bar), card.current?.wet == true, card.current?.snow == true)
 
     /**
      * The bar for now shines like a lantern, brightest of all, but sheds no light on what is beside it. Its feet fade as

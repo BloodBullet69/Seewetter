@@ -49,6 +49,10 @@ class Card(
     val measure: (String, Float) -> Float = { text, size -> text.length * size * 0.53f },
     /** Turns degrees Celsius into the number to write. */
     val degrees: (Float) -> Int = { Math.round(it) },
+    /** So many coming hours the strip has places for, even when fewer are known: the bars then stand where they always do. */
+    val reach: Int = hours.size,
+    /** Whether sun, moon or drop move along the bars of a day. Without them the bar of the hour glows, as it does in the row of coming hours. */
+    val marked: Boolean = true,
 ) {
     /** Where the marker stands in the bars of a day: it glides with the minutes. */
     val position: Float = scene.hour.coerceIn(0f, 23f)

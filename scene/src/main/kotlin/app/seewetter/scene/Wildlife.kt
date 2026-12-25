@@ -90,7 +90,11 @@ class Wildlife(private val state: SceneState) {
     class Occurrence(val age: Int, val seed: Int)
 
     /** Chance per period of the moment. A period of 300 ticks lasts one minute. */
-    private fun chance(moment: Moment): Float = when (moment) {
+    private fun chance(moment: Moment): Float = chances[moment.ordinal].let { known -> if (known.isNaN()) estimate(moment).also { chances[moment.ordinal] = it } else known }
+
+    private val chances = FloatArray(Moment.entries.size) { Float.NaN }
+
+    private fun estimate(moment: Moment): Float = when (moment) {
         // Fish rise after insects: at dusk and dawn, in the warm half of the year, hardly ever in a downpour.
         Moment.FISH -> if (!open || weather.rain > 0.6f || !likes.shows(Feature.FISH)) 0f else (0.04f + 0.23f * maxOf(dawn, dusk)) * lerp(0.25f, 1f, smooth(4f, 14f, t)) * often
         Moment.SHOOTING_STAR -> if (night && clear && likes.shows(Feature.SHOOTING_STARS)) (0.09f * often * Almanac.meteors(state.date)).coerceAtMost(0.8f) else 0f

@@ -8,7 +8,9 @@ const val SCENE_HEIGHT = 284
  * for 276 by 284. Larger widgets show more sky, forest and shore, smaller ones a detail; a scene pixel always stays a
  * whole square on the screen and never gets too small to read by.
  */
-class View(val left: Int, val top: Int, val width: Int, val height: Int, private val wantsBars: Boolean = true) {
+class View private constructor(val left: Int, val top: Int, val width: Int, val height: Int, private val wantsBars: Boolean, internal val land: Land) {
+    constructor(left: Int, top: Int, width: Int, height: Int, wantsBars: Boolean = true) : this(left, top, width, height, wantsBars, Land.Widget)
+
     val right: Int get() = left + width - 1
     val bottom: Int get() = top + height - 1
 
@@ -77,6 +79,14 @@ class View(val left: Int, val top: Int, val width: Int, val height: Int, private
             val middle = if (width >= 230) SCENE_WIDTH / 2 else 138 + (230 - width) / 9
             return View(Math.floorDiv(2 * middle - width, 2), top, width, height, bars)
         }
+
+        /**
+         * What a desktop shows of the world, without any writing of its own: the composition in the middle and more
+         * land at both sides. The meadow is as low as the hours and the taskbar need it, and lower still without the
+         * [strip]; a screen that is taller shows more sky. The summit always stays in the picture.
+         */
+        fun desktop(width: Int, height: Int, strip: Boolean): View =
+            View(Math.floorDiv(SCENE_WIDTH - width, 2), minOf((if (strip) 274 else 233) - height, 40), width, height, false, Land.Desktop)
     }
 }
 
@@ -99,20 +109,35 @@ object Raster {
     fun dissolve(from: IntArray, to: IntArray, width: Int, part: Float): IntArray = IntArray(to.size) { i -> if (ToneMap.threshold(i % width, i / width) < part) to[i] else from[i] }
 }
 
-/** Brightness per pixel, painted back to front; turned into four levels only at the very end. */
-internal class ToneMap(val view: View = View.Whole) {
-    val tones = FloatArray(view.width * view.height)
+/**
+ * Brightness per pixel, painted back to front; turned into four levels only at the very end. It holds the rows from
+ * [top] to [bottom], of which only those from [first] to [last] are painted: a picture may be put together in slices.
+ */
+internal open class ToneMap(val view: View = View.Whole, val top: Int = view.top, val bottom: Int = view.bottom, var tones: FloatArray = FloatArray(view.width * (bottom - top + 1))) {
     val left = view.left
     val right = view.right
-    val top = view.top
-    val bottom = view.bottom
+    var first = top
+    var last = bottom
+
+    /** What is being painted, for maps that remember it, and behind what whatever comes next is hidden; see [Depth]. */
+    open var layer: Int
+        get() = 0
+        set(_) = Unit
+    open var behind: Int
+        get() = Depth.WOODS
+        set(_) = Unit
 
     fun index(x: Int, y: Int) = (y - top) * view.width + x - left
 
-    operator fun get(x: Int, y: Int): Float = tones[index(x.coerceIn(left, right), y.coerceIn(top, bottom))]
+    open operator fun get(x: Int, y: Int): Float = tones[index(x.coerceIn(left, right), y.coerceIn(top, bottom))]
 
     operator fun set(x: Int, y: Int, tone: Float) {
-        if (x in left..right && y in top..bottom) tones[index(x, y)] = tone
+        if (x in left..right && y in first..last) put(x, y, tone)
+    }
+
+    /** Every pixel comes through here, already known to lie inside. */
+    open fun put(x: Int, y: Int, tone: Float) {
+        tones[index(x, y)] = tone
     }
 
     fun rect(left: Int, top: Int, right: Int, bottom: Int, tone: Float) {
@@ -120,9 +145,16 @@ internal class ToneMap(val view: View = View.Whole) {
     }
 
     inline fun paint(from: Int = left, top: Int = this.top, to: Int = right, bottom: Int = this.bottom, tone: (Int, Int, Float) -> Float) {
-        for (y in maxOf(top, this.top)..minOf(bottom, this.bottom)) for (x in maxOf(from, left)..minOf(to, right)) {
-            val i = index(x, y)
-            tones[i] = tone(x, y, tones[i])
+        val tones = tones
+        val start = maxOf(from, left)
+        val end = minOf(to, right)
+        for (y in maxOf(top, first)..minOf(bottom, last)) {
+            val row = index(0, y)
+            for (x in start..end) {
+                val before = tones[row + x]
+                val now = tone(x, y, before)
+                if (now != before) put(x, y, now)
+            }
         }
     }
 

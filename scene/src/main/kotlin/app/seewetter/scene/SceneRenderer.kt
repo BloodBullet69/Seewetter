@@ -10,7 +10,11 @@ class ScenePicture(val levels: Levels, val palette: Palette) {
  * their own; with [loops] everything else repeats after [Loop.TICKS]. Pictures of one scene that differ only in their
  * tick may share a [backdrop].
  */
-internal class Staging(val falling: Boolean = true, val guests: Boolean = true, val loops: Boolean = false, val backdrop: Backdrop? = null)
+internal class Staging(
+    val falling: Boolean = true, val guests: Boolean = true, val loops: Boolean = false, val backdrop: Backdrop? = null,
+    /** Only in a live lake: what moves on, who is about, and what need not be worked out again. */
+    val motion: Motion? = null, val pace: Pace? = null, val visits: Visits? = null, val memory: Memory? = null,
+)
 
 /**
  * Sky, mountain and forest as they have been painted before. In a loop nothing of them moves but the twinkling of the

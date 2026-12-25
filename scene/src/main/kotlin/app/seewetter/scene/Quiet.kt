@@ -12,14 +12,29 @@ import kotlin.math.sin
  * belongs to the strip, and nothing blooms there. Small figures would get lost in front of a bright cloud, so clouds
  * float a little lower below the [number].
  */
-class Quiet internal constructor(texts: List<CardText>, before: Map<CardText, Float> = emptyMap(), private val ceiling: Float = Float.NEGATIVE_INFINITY, val lawn: Float = Float.MAX_VALUE, private val number: Areas.Field? = null, measure: (String, Float) -> Float = { text, size -> text.length * size * 0.53f }) {
-    private class Box(val left: Float, val top: Float, val right: Float, val bottom: Float)
+class Quiet private constructor(private val boxes: List<Areas.Field>, private val ceiling: Float, val lawn: Float, private val number: Areas.Field?) {
+    internal constructor(texts: List<CardText>, before: Map<CardText, Float> = emptyMap(), ceiling: Float = Float.NEGATIVE_INFINITY, lawn: Float = Float.MAX_VALUE, number: Areas.Field? = null, measure: (String, Float) -> Float = { text, size -> text.length * size * 0.53f }) : this(
+        texts.map { t -> Areas.Field(t.x - (before[t] ?: 0f), t.baseline - t.size * 0.76f, t.x + measure(t.text, t.size), t.baseline + t.size * 0.1f) }, ceiling, lawn, number,
+    )
 
-    private val boxes = texts.map { t -> Box(t.x - (before[t] ?: 0f), t.baseline - t.size * 0.76f, t.x + measure(t.text, t.size), t.baseline + t.size * 0.1f) }
     val right: Float = boxes.maxOfOrNull { it.right } ?: Float.NEGATIVE_INFINITY
     val bottom: Float = boxes.maxOfOrNull { it.bottom } ?: Float.NEGATIVE_INFINITY
 
-    private fun away(x: Float, y: Float): Float = boxes.minOf { hypot(maxOf(it.left - x, x - it.right, 0f), maxOf(it.top - y, y - it.bottom, 0f)) }
+    /** Without any writing the whole sky is free. */
+    internal val speaks: Boolean get() = boxes.isNotEmpty()
+
+    /** Counted by hand, as a live lake asks for ten thousands of pixels and would leave as many iterators behind. */
+    private fun away(x: Float, y: Float): Float {
+        var least = Float.POSITIVE_INFINITY
+        for (i in boxes.indices) boxes[i].let { least = minOf(least, hypot(maxOf(it.left - x, x - it.right, 0f), maxOf(it.top - y, y - it.bottom, 0f))) }
+        return least
+    }
+
+    /** How much something round stands behind the letters: 1 as soon as it touches them, fading to 0 some way beside them. */
+    internal fun hides(x: Float, y: Float, radius: Float): Float = if (boxes.isEmpty()) 0f else 1f - smooth(1f, 13f, away(x, y) - radius)
+
+    /** Whether something that blooms at this pixel would stand behind the letters or touch them. */
+    internal fun holds(x: Int, y: Int): Boolean = boxes.isNotEmpty() && away(x + 0.5f, y + 0.5f) < 3f
 
     /** 1 behind the letters, fading to 0 some way around them. */
     fun closeness(x: Int, y: Int): Float = if (x > right + REACH || y > bottom + REACH) 0f else 1f - smooth(3f, REACH, away(x + 0.5f, y + 0.5f))
@@ -86,7 +101,10 @@ class Quiet internal constructor(texts: List<CardText>, before: Map<CardText, Fl
     }
 
     companion object {
-        val None = Quiet(emptyList())
+        val None = Quiet(emptyList<CardText>())
+
+        /** Keeps the sky calm in [fields], whatever is written there. */
+        internal fun around(fields: List<Areas.Field>) = Quiet(fields, Float.NEGATIVE_INFINITY, Float.MAX_VALUE, null)
         private const val REACH = 26f
 
         /** Further to the right the large digits would hide them. */
@@ -102,5 +120,66 @@ class Quiet internal constructor(texts: List<CardText>, before: Map<CardText, Fl
         private const val LOWEST = 104f
 
         internal fun moonAt(p: Float, way: Way, height: Float): Triple<Float, Float, Float> = Triple(way.x(28f + p * 146f, p), way.y(92f - sin(PI.toFloat() * p) * height, 92f, 92f - height) + (1f - smooth(0f, 0.09f, minOf(p, 1f - p))) * 46f, 15f)
+    }
+}
+
+/**
+ * The calm of a live sky: how close every pixel is to writing that may be moved at any time. It follows pixel by pixel in the
+ * order of a raster, so that clouds thin out and stars go out one after the other. If instead all of it got closer little by
+ * little, clouds would shrink from their edges and break into the balls they are made of.
+ */
+internal class Calm(private val view: View) {
+    /** Where the writing stands by now, also below the sky. */
+    var quiet = Quiet.None
+        private set
+
+    /** So many turns are left in every row until all is as it should be, and which turn it is. */
+    private val left = IntArray(SHORE - view.top + 1)
+    private val turn = IntArray(left.size)
+
+    /** [Quiet.closeness] as it is by now, for all of the sky; null as long as there has never been any writing. */
+    var field: FloatArray? = null
+        private set
+
+    /** Whether nothing in row [y] is close to any writing. */
+    private val free = BooleanArray(left.size) { true }
+
+    fun around(quiet: Quiet) {
+        this.quiet = quiet
+        left.fill(TURNS)
+        if (field == null && quiet.speaks) field = FloatArray(view.width * left.size)
+    }
+
+    fun touches(y: Int) = !free[y - view.top]
+
+    fun closeness(x: Int, y: Int): Float = field?.let { if (y in view.top..SHORE && x in view.left..view.right) it[(y - view.top) * view.width + x - view.left] else 0f } ?: 0f
+
+    /** Brings row [y] nearer to where it ought to be: the pixels whose turn it is, or all of them [atOnce]. */
+    fun follow(y: Int, atOnce: Boolean) {
+        val field = field ?: return
+        val row = y - view.top
+        turn[row] = (turn[row] + 1) % TURNS
+        if (left[row] == 0) return
+        left[row] = if (atOnce) 0 else left[row] - 1
+        val now = turn[row]
+        var empty = true
+        for (i in 0 until view.width) {
+            val at = row * view.width + i
+            if (atOnce || ORDER[(y and 15) * 16 + (i and 15)].toInt() == now) field[at] = quiet.closeness(view.left + i, y)
+            if (field[at] != 0f) empty = false
+        }
+        free[row] = empty
+    }
+
+    companion object {
+        /** After so many turns everything has followed. */
+        const val TURNS = 30
+
+        /** The turn of every pixel in a square of 16 by 16, evenly spread as the steps of a raster are. */
+        private val ORDER = ByteArray(256) { i ->
+            var step = 0
+            for (bit in 0..3) step = step * 4 + ((i shr 4 + bit xor (i shr bit)) and 1) * 2 + (i shr 4 + bit and 1)
+            (step * TURNS / 256).toByte()
+        }
     }
 }

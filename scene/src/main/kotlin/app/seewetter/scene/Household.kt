@@ -50,7 +50,10 @@ class Household(private val state: SceneState) {
     val lantern: Float = smooth(0.45f, 0.75f, 1f - state.daylight + weather.fog * 0.25f)
 
     val openWindows: Boolean = t >= (if (state.daylight > 0.5f) 21f else 18.5f) && dry && state.breeze < 0.6f && weather.fog < 0.3f && hour in wake..sleep + 1f
-    val laundry: Boolean = likes.shows(Feature.LAUNDRY) && t > 11f && dry && weather.fog < 0.2f && weather.cover < 0.9f && hour in 10f..17.5f && state.luck(5, if (state.weekend) 0.45f else 0.2f)
+
+    /** At a live lake nobody hangs it out by the clock. */
+    private val washing = if (state.live) 10.5f + jitter(3) * 3f..17f + jitter(4) * 3f else 10f..17.5f
+    val laundry: Boolean = likes.shows(Feature.LAUNDRY) && t > 11f && dry && weather.fog < 0.2f && weather.cover < 0.9f && hour in washing && state.luck(5, if (state.weekend) 0.45f else 0.2f)
 
     /** Stands as long as the snow does and shrinks when it thaws. */
     val snowman: Float = if (likes.shows(Feature.SNOWMAN) && state.snowCover > 0.3f && Noise.hash((state.date.toEpochDay() / 6).toInt(), 11, 900) < 0.8f) 1f - smooth(1f, 6f, t) else 0f

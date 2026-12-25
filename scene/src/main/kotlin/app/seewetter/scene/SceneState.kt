@@ -61,14 +61,24 @@ data class SceneState(
     val preferences: Preferences = Preferences(),
     /** Room for the writing. */
     val quiet: Quiet = Quiet.None,
+    /**
+     * Whether this is a moment of a live lake, which passes evenly into the next one. Then [sunrise] and [sunset] belong
+     * to the day whose noon is nearest, not to the calendar's: they may lie before midnight or after the next one.
+     */
+    val live: Boolean = false,
 ) {
-    /** 1 in full daylight, 0 at night, gliding through dawn and dusk. */
-    val daylight: Float = smooth(sunrise - 0.9f, sunrise + 0.4f, hour) * (1f - smooth(sunset - 0.3f, sunset + 0.9f, hour))
+    /** 1 in full daylight, 0 at night, gliding through dawn and dusk. In a short live night the days before and after it shine in. */
+    val daylight: Float = if (live) minOf(daylight(hour) + daylight(hour - 24f) + daylight(hour + 24f), 1f) else daylight(hour)
+
+    private fun daylight(hour: Float) = smooth(sunrise - 0.9f, sunrise + 0.4f, hour) * (1f - smooth(sunset - 0.3f, sunset + 0.9f, hour))
 
     /** 1 at sunrise and sunset, 0 an hour and a half away from them. */
     val twilight: Float = 1f - smooth(0.2f, 1.5f, minOf(abs(hour - sunrise), abs(hour - sunset)))
 
     val noon: Float = (sunrise + sunset) / 2
+
+    /** Hours until, or since, the sun stood lowest: there one day of a live lake passes into the next. */
+    internal val untilMidnight: Float = 12f - abs(hour - noon)
 
     /** In the far north and south the sun may not rise at all, or not set. */
     val sunRises: Boolean = sunset - sunrise > 0.3f
@@ -79,37 +89,41 @@ data class SceneState(
     /** How much of the moon's disc is lit, 0..1. */
     val moonlit: Float = (1f - cos(moonPhase * 2f * PI.toFloat())) / 2f
 
-    /** 1 between two days of the year, fading in and out over [fade] days; spans may cross New Year. */
+    /** 1 between two days of the year, fading in and out over [fade] days; spans may cross New Year. At a live lake leaves turn all through the day, not at midnight. */
     fun season(from: Int, to: Int, fade: Int = 14): Float {
         val length = Math.floorMod(to - from, 365)
-        val since = Math.floorMod(date.dayOfYear - from + fade, 365)
-        return smooth(0f, fade.toFloat(), since.toFloat()) * (1f - smooth(length + fade.toFloat(), length + 2f * fade, since.toFloat()))
+        val since = Math.floorMod(date.dayOfYear - from + fade, 365) + if (live) hour / 24f else 0f
+        return smooth(0f, fade.toFloat(), since) * (1f - smooth(length + fade.toFloat(), length + 2f * fade, since))
     }
 
     /** The same answer all day, another one tomorrow. */
     fun luck(what: Int, probability: Float): Boolean = Noise.hash(date.toEpochDay().toInt(), what, 900) < probability
 }
 
-internal class Disc(val x: Float, val y: Float, val radius: Float, val moon: Boolean, val visible: Float, val tilt: Float = 0f)
+/** [glow]: how much of its light reaches the sky; at a live lake it comes before the disc and goes after it. */
+internal class Disc(val x: Float, val y: Float, val radius: Float, val moon: Boolean, val visible: Float, val tilt: Float = 0f, val glow: Float = 1f)
 
+/** Sun and moon. At a live lake they come and go far below the horizon, and their glow long before and after them. */
 internal fun SceneState.discs(): List<Disc> = buildList {
     val open = 1f - smooth(0.35f, 0.8f, maxOf(weather.cover, weather.fog))
     if (open <= 0f) return@buildList
     val day = sunset - sunrise
     val progress = (hour - sunrise) / day
-    if (sunRises && hour > sunrise - 0.4f && hour < sunset + Condition.AFTERGLOW) {
+    if (sunRises && hour > sunrise - (if (live) 1.3f else 0.4f) && hour < sunset + if (live) 1.5f else Condition.AFTERGLOW) {
         val (x, y, radius) = quiet.sun(progress)
         val below = maxOf(sunrise - hour, hour - sunset, 0f) * 46f
-        add(Disc(x, y + below, radius, false, open))
+        // Where it hardly sets, or not at all, it is behind us at midnight and has to get from the right to the left.
+        val ahead = if (live) smooth(0f, 1f, untilMidnight) else 1f
+        add(Disc(x, y + below, radius, false, open * ahead, glow = if (live) ahead * smooth(sunrise - 1.3f, sunrise - 0.2f, hour) * (1f - smooth(sunset + 0.4f, sunset + 1.5f, hour)) else 1f))
     }
     // The moon trails the sun by its phase: a young moon sets in the evening, a full one shines all night.
     if (moonlit < 0.015f) return@buildList
-    val season = 2f * PI.toFloat() * (date.dayOfYear - 80) / 365f
+    val season = 2f * PI.toFloat() * (date.dayOfYear - 80 + if (live) hour / 24f else 0f) / 365f
     val above = 12f + 4.2f * sin(season + moonPhase * 2f * PI.toFloat())
     val p = hourAngle(noon + moonPhase * 24f) / above + 0.5f
     if (p in 0f..1f) {
         val (x, y, radius) = Quiet.moonAt(p, quiet.moonWay, minOf((above - 5f) * 3.9f, 35f))
-        add(0, Disc(x, y, radius, true, open * (1f - daylight * 0.72f), (p - 0.5f) * 1.5f))
+        add(0, Disc(x, y, radius, true, open * (1f - daylight * 0.72f), (p - 0.5f) * 1.5f, if (live) smooth(0f, 0.08f, minOf(p, 1f - p)) else 1f))
     }
 }
 
@@ -173,8 +187,19 @@ private object Lights {
     val FogNight = Light(Palettes.RainNight, 0.4f, 2f, 20f, 125f, 0f, 30f, 1.4f, 0f, 1f, 1.6f, 0.85f, 0.7f, 1.2f, 1f, 0f, 0f, 2.2f)
 }
 
-/** Clear sky follows the real sun, so a winter morning at seven is dark. */
+/** In a short night of a live lake dusk passes into dawn, whenever that is by the clock. */
 private fun SceneState.clearLight(): Light {
+    val light = clearLight(hour)
+    if (!live || untilMidnight >= DUSK_TO_DAWN) return light
+    val other = clearLight(if (hour > noon) hour - 24f else hour + 24f)
+    return if (other === light) light else light.towards(other, 0.5f * (1f - smooth(0f, DUSK_TO_DAWN, untilMidnight)))
+}
+
+/** So long before and after the deepest night evening and morning shine into each other. */
+private const val DUSK_TO_DAWN = 1.5f
+
+/** Clear sky follows the real sun, so a winter morning at seven is dark. */
+private fun SceneState.clearLight(hour: Float): Light {
     val day = sunset - sunrise
     // Without a sunrise there is still a bluish twilight around noon.
     if (!sunRises) return Lights.Night.towards(Lights.Dusk, 1f - smooth(0.2f, 1.8f, abs(hour - noon)))

@@ -83,7 +83,7 @@ class LivingPicture(val view: View, val palette: Palette, val base: Levels, val 
         private val light = state.light()
         private val discs = state.discs()
         private val wild = Wildlife(state)
-        private val quiet = Staging(falling = false, guests = false, loops = true, backdrop = if (shared) Backdrop() else null)
+        private val quiet = Staging(falling = false, guests = false, loops = true, backdrop = if (shared) Backdrop() else null, memory = Memory(view))
         private var openSky = BooleanArray(0)
 
         /** Fireworks need a longer loop; at half the pace it stays small. */

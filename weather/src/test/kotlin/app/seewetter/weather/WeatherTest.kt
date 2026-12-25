@@ -8,6 +8,8 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -105,6 +107,25 @@ class WeatherTest {
             for (h in 3..23) assertEquals(h.toFloat(), bars[h].temperature, "$day $h")
             var at = day.atStartOfDay(berlin).toInstant()
             while (at.atZone(berlin).toLocalDate() == day) { val s = DayTimeline(f).scene(at); assertEquals(at.atZone(berlin).hour, s.hour.toInt()); at = at.plus(Duration.ofMinutes(20)) }
+        }
+    }
+
+    /** The real sun keeps its time while clocks are changed, and in June it sets shortly before midnight. */
+    @Test
+    fun `a live lake knows neither midnight nor summer time`() {
+        for (day in listOf(LocalDate.of(2026, 3, 29), LocalDate.of(2026, 10, 25), LocalDate.of(2026, 6, 20))) for ((rise, set) in listOf(5L to 18L, 1L to 22L)) {
+            val known = forecast(day) { hour(it) }
+            fun at(date: LocalDate, hour: Long) = date.atStartOfDay(ZoneOffset.UTC).toInstant() + Duration.ofHours(hour)
+            val timeline = DayTimeline(Forecast(berlin, known.hours, known.sun.mapValues { (date, _) -> Sun(at(date, rise), at(date, set)) }, known.fetched))
+            fun sinceNoon(minute: Long, live: Boolean) = (at(day, -4) + Duration.ofMinutes(minute)).let { if (live) timeline.live(it) else timeline.scene(it) }.let { it.hour - it.noon }
+            val steps = (1L..60 * 26).map { minute -> sinceNoon(minute, true) - sinceNoon(minute - 1, true) }
+            // One day of the sun ends twelve hours after noon and the next one begins twelve hours before it.
+            assertEquals(1, steps.count { it < -23.9f })
+            assertTrue(steps.all { abs(it - 1 / 60f) < 0.001f || abs(it - 1 / 60f + 24f) < 0.001f }, "$day: ${steps.max()}")
+            if (day.monthValue != 6) assertTrue((1L..60 * 26).any { abs(sinceNoon(it, false) - sinceNoon(it - 1, false)) in 0.9f..1.1f }, "by the calendar the sun leaps on $day")
+            val noon = at(day, 11)
+            assertEquals(timeline.scene(noon).sunset, timeline.live(noon).sunset, 0.001f)
+            assertEquals(timeline.scene(noon).sunrise, timeline.live(noon).sunrise, 0.001f)
         }
     }
 
