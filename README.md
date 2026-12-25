@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
 - **Weather page** with the next hours, 7 and 14 days. Tap a day or an hour, and the whole lake shows its weather.
 - **Yours**: tap the widget to open the app, choose **Customize**, then tap the part you want to change. Everything can be switched on and off, and a slider says how lively the lake is.
 - **Easy on the battery**: the widget moves only while you can see it. No service runs in the background, and you choose how often the weather is fetched.
-- **International**: English, German, Spanish, French, Italian, Portuguese, Dutch and Polish. Language, clock and units follow the phone, or you choose them yourself.
+- **International**: English, German, Spanish, French, Italian, Portuguese, Dutch, Polish and Arabic. Language, clock and units follow the phone, or you choose them yourself.
 
 <img src="docs/images/sizes.png" width="100%" alt="Five widgets of different sizes, each with the weather of another place">
 
