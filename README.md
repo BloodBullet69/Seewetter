@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  New: the same lake as a <a href="#the-same-lake-on-windows">live wallpaper for Windows 11</a>, in an early version.
+  <a href="#the-same-lake-on-windows"><b>Download for Windows 11</b></a> (early version)<br>New: the same lake as a live wallpaper.
 </p>
 
 https://github.com/user-attachments/assets/ac91cc83-ff25-4291-b1e6-3a9a180d80af
@@ -46,6 +46,8 @@ Deer come out of the fog, ducks bring their ducklings, geese leave in autumn. Th
 
 ## The same lake on Windows
 
+**[Download for Windows 11](https://github.com/BloodBullet69/Seewetter/releases/tag/windows-v0.1)** (early version). The [first steps](windows/README.md#install) help you to start it.
+
 <img src="docs/images/windows.png" width="100%" alt="The lake at sunset as the wallpaper of two monitors, behind the desktop icons; temperature and the coming hours are on the main one">
 
 The lake now also lives on the PC, behind the icons of your desktop. It is not a film: the picture is drawn anew five times a second, from the hour, the weather and the season at the place you choose.
@@ -54,9 +56,7 @@ The lake now also lives on the PC, behind the icons of your desktop. It is not a
 - **It rests** when windows cover it, during full-screen games and while the PC is locked.
 - **Your own wallpaper stays as it is.** Quit Seewetter, and you see it again.
 
-This is an early version, tried on one PC so far. It is not signed, so Windows will probably warn you at the first start; the steps say what that means and how to go on. A Windows update may stop the lake from showing one day.
-
-**[Download for Windows 11 and first steps](windows/README.md#install)**
+This is an early version, tried on one PC so far. It is not signed, so Windows will probably warn you at the first start; the [first steps](windows/README.md#install) say what that means and how to go on. A Windows update may stop the lake from showing one day.
 
 ## Install
 
