@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import android.widget.RemoteViews
 import app.seewetter.scene.total
@@ -40,11 +41,26 @@ object Painter {
             val views = RemoteViews(RemoteViews.DrawInstructions.Builder(listOf(document)).build())
             // A widget without a place has to stay reachable.
             if (settings.opensOnTap || settings.place == null) views.setOnClickPendingIntent(WidgetDocument.TAP, open(context, id))
-            manager.updateAppWidget(id, views)
+            manager.updateAppWidget(id, framed(context, views))
+            store.drawn(id)
             Log.i(LakeWidget.TAG, "widget ${frame.width}x${frame.height} at ${frame.shrink}, scene ${living.view.width}x${living.view.height}, ${document.size / 1024} KB, ${living.parts.size} parts, ${(System.nanoTime() - started) / 1_000_000} ms")
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Errors as well: whatever is missing on a phone, its owner should hear of it.
             Log.e(LakeWidget.TAG, "widget could not be drawn", e)
+            store.failed(id, "${e.javaClass.name}: ${e.message}".take(300))
+            // An older picture is better than none.
+            if (!store.everDrawn(id)) runCatching { manager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.widget_failed).apply { setTextViewText(R.id.failed, say(R.string.not_drawn_tap)); setOnClickPendingIntent(R.id.failed, open(context, id)) }) }
         }
+    }
+
+    /**
+     * The launcher of Samsung phones with Android 16 is said to ignore a picture that does not come in an ordinary
+     * layout, and "loading" would stay for good. From Android 17 on the picture must not be put into another layout.
+     */
+    private fun framed(context: Context, picture: RemoteViews): RemoteViews = if (Build.VERSION.SDK_INT >= 37) picture else RemoteViews(context.packageName, R.layout.widget_frame).apply {
+        // The launcher may keep the frame from one update to the next.
+        removeAllViews(R.id.frame)
+        addView(R.id.frame, picture)
     }
 
     /** Size of a widget in pixels, how much smaller One UI shows it, and the part of the scene that suits it and its card. */

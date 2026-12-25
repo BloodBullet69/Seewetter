@@ -63,6 +63,12 @@
     <string name="refused">La posizione è bloccata per Seewetter. Consentila nelle impostazioni o scegli un luogo fisso.</string>
     <string name="by_hand">Come aggiungerlo a mano</string>
     <string name="by_hand_how">Tieni premuto un punto vuoto della schermata Home. Tocca “Widget”, poi “Seewetter”.</string>
+    <string name="not_drawn_tap">Seewetter non è riuscito a disegnare il lago. Tocca per sapere perché.</string>
+    <string name="not_added">Nessun widget è stato aggiunto</string>
+    <string name="look_on_pages">Non vedi il widget? Guarda nella pagina successiva della schermata Home.</string>
+    <string name="not_drawn">Non è stato possibile disegnare il widget</string>
+    <string name="not_drawn_how">Si riproverà più tardi. Se continua a succedere, segnalalo con queste righe. Non contengono nulla sulla tua posizione.</string>
+    <string name="copy_and_report">Copia e segnala</string>
     <string name="location_blocked">Posizione bloccata</string>
     <string name="open_settings">Apri impostazioni</string>
     <string name="on_the_road">Mentre viaggi il meteo resta qui: %1$s</string>

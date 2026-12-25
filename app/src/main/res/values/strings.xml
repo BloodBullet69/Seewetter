@@ -69,6 +69,12 @@
     <string name="refused">Location is blocked for Seewetter. Allow it in the settings or choose a fixed place.</string>
     <string name="by_hand">How to place it yourself</string>
     <string name="by_hand_how">Touch and hold an empty spot on the home screen. Tap “Widgets”, then “Seewetter”.</string>
+    <string name="not_drawn_tap">Seewetter could not draw the lake. Tap to see why.</string>
+    <string name="not_added">No widget has been added</string>
+    <string name="look_on_pages">Can’t see the widget? Look on the next page of your home screen.</string>
+    <string name="not_drawn">The widget could not be drawn</string>
+    <string name="not_drawn_how">It will be tried again later. If this keeps happening, please report it with these lines. They contain nothing about your place.</string>
+    <string name="copy_and_report">Copy and report</string>
     <string name="location_blocked">Location blocked</string>
     <string name="open_settings">Open settings</string>
     <string name="on_the_road">While you travel, the weather stays with %1$s</string>

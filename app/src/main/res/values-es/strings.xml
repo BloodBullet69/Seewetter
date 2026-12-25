@@ -63,6 +63,12 @@
     <string name="refused">La ubicación está bloqueada para Seewetter. Permítela en los ajustes o elige un lugar fijo.</string>
     <string name="by_hand">Cómo añadirlo a mano</string>
     <string name="by_hand_how">Mantén pulsado un hueco libre de la pantalla de inicio. Toca “Widgets” y luego “Seewetter”.</string>
+    <string name="not_drawn_tap">Seewetter no ha podido dibujar el lago. Toca para ver por qué.</string>
+    <string name="not_added">No se ha añadido ningún widget</string>
+    <string name="look_on_pages">¿No ves el widget? Mira en la página siguiente de la pantalla de inicio.</string>
+    <string name="not_drawn">No se ha podido dibujar el widget</string>
+    <string name="not_drawn_how">Se volverá a intentar más tarde. Si sigue pasando, avísanos con estas líneas. No contienen nada sobre tu lugar.</string>
+    <string name="copy_and_report">Copiar y avisar</string>
     <string name="location_blocked">Ubicación bloqueada</string>
     <string name="open_settings">Abrir ajustes</string>
     <string name="on_the_road">Cuando viajas, el tiempo sigue siendo el de %1$s</string>

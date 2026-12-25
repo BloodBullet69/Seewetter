@@ -144,12 +144,12 @@ private fun Told(text: String) = Text(text, style = MaterialTheme.typography.bod
 
 /** Nothing on the home screen yet: the app is only the door to it. */
 @Composable
-fun Welcome(wear: (Palette) -> Unit, add: () -> Boolean) {
+fun Welcome(wear: (Palette) -> Unit, missing: Boolean, add: () -> Boolean) {
     var unable by rememberSaveable { mutableStateOf(false) }
     Sheet({ Lake(null, { null }, 0, wear, it) }, 0.56f, { Main(say(R.string.put_on_home)) { unable = !add() } }) {
     Headline(say(R.string.welcome))
     Told(say(R.string.welcome_told))
-    if (unable) ByHand()
+    if (unable || missing) ByHand(missing)
     }
 }
 
@@ -157,10 +157,10 @@ private enum class Step { WHERE, ALWAYS, AMOUNT }
 
 /**
  * Three questions for a new widget, one at a time. Every answer counts at once, so whoever leaves in between comes back
- * to the first question that is still open.
+ * to the first question that is still open. The widget may be [elsewhere] than on the page that is seen first.
  */
 @Composable
-fun Wizard(session: Session, again: Boolean, wear: (Palette) -> Unit, tune: () -> Unit, done: () -> Unit) {
+fun Wizard(session: Session, again: Boolean, elsewhere: Boolean, wear: (Palette) -> Unit, tune: () -> Unit, done: () -> Unit) {
     // Until the last question is answered, the widget comes back here.
     LaunchedEffect(session) { if (!again) session.guiding = true }
     val context = LocalContext.current
@@ -186,7 +186,7 @@ fun Wizard(session: Session, again: Boolean, wear: (Palette) -> Unit, tune: () -
                 Headline(say(R.string.how_much))
                 session.problem?.let { Problem(it) }
                 AmountCards(session)
-                Hint(say(R.string.change_later))
+                Hint(say(if (elsewhere) R.string.look_on_pages else R.string.change_later))
             }
         }
     }

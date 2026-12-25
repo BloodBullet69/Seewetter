@@ -224,7 +224,18 @@ private val REFUSED get() = say(R.string.refused)
 
 /** For launchers that do not take widgets from apps. */
 @Composable
-fun ByHand() = Notice(say(R.string.by_hand), say(R.string.by_hand_how))
+fun ByHand(missing: Boolean = false) = Notice(say(if (missing) R.string.not_added else R.string.by_hand), say(R.string.by_hand_how))
+
+/** Tells why the widget could not be drawn. Nothing is sent: whoever wants to report it takes the lines along. */
+@Composable
+fun Failure(why: String) {
+    val context = LocalContext.current
+    var open by rememberSaveable(why) { mutableStateOf(true) }
+    val report = remember(why) { "Seewetter ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}, Android ${android.os.Build.VERSION.RELEASE} (${android.os.Build.VERSION.SDK_INT_FULL}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n$why" }
+    if (open) AlertDialog({ open = false }, title = { Text(say(R.string.not_drawn)) }, text = { Text(say(R.string.not_drawn_how) + "\n\n" + report) },
+        dismissButton = { TextButton({ open = false }) { Text(say(R.string.close)) } },
+        confirmButton = { TextButton({ open = false; context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Seewetter", report)); context.visit(ISSUES) }) { Text(say(R.string.copy_and_report)) } })
+}
 
 /** Says what is wrong and, where only the system can help, leads there. */
 @Composable
@@ -234,6 +245,7 @@ fun Problem(text: String) {
 }
 
 const val OPEN_METEO = "https://open-meteo.com/"
+private const val ISSUES = "https://github.com/BloodBullet69/Seewetter/issues/new/choose"
 private const val PIXEL_WEATHER = "https://chatcn.dev/docs/components/pixel-weather"
 
 /** Opens a page in the browser, if there is one. */
@@ -635,7 +647,7 @@ fun TryPanel(session: Session, shot: Shot?, trial: Painter.Trial?, change: (Pain
 // ---- Everything else -------------------------------------------------------------------------------------------------
 
 @Composable
-fun MorePanel(session: Session, widgets: List<Int>, add: () -> Boolean, guide: () -> Unit) {
+fun MorePanel(session: Session, widgets: List<Int>, missing: Boolean, add: () -> Boolean, guide: () -> Unit) {
     val context = LocalContext.current
     val settings = session.settings
     if (settings.follow && session.news >= 0 && !Locator.allowedInBackground(context) && Locator.allowed(context)) Always(session)
@@ -671,7 +683,7 @@ fun MorePanel(session: Session, widgets: List<Int>, add: () -> Boolean, guide: (
     Question(say(R.string.widgets)) {
         var unable by remember { mutableStateOf(false) }
         Aside(say(R.string.add_widget)) { unable = !add() }
-        if (unable) ByHand()
+        if (unable || missing) ByHand(missing)
         if (widgets.size > 1) {
             var shared by remember(settings) { mutableStateOf(false) }
             var asking by remember { mutableStateOf(false) }

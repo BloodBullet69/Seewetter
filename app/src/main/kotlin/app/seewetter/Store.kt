@@ -154,6 +154,18 @@ class Store(private val context: Context) {
         prefs.edit().putString("$id.name", place.name).putString("$id.region", place.region).putString("$id.latitude", place.latitude.toString()).putString("$id.longitude", place.longitude.toString()).apply()
     }
 
+    /** Why the widget could not be drawn last time, or null when it could. */
+    fun failure(id: Int): String? = prefs.getString("$id.failure", null)
+
+    fun failed(id: Int, why: String) = prefs.edit().putString("$id.failure", why).apply()
+
+    /** Whether the launcher has ever been given a picture. */
+    fun everDrawn(id: Int): Boolean = prefs.getBoolean("$id.drawn", false)
+
+    fun drawn(id: Int) {
+        if (!everDrawn(id) || failure(id) != null) prefs.edit().putBoolean("$id.drawn", true).remove("$id.failure").apply()
+    }
+
     fun forget(id: Int) = prefs.edit().run {
         prefs.all.keys.filter { it.startsWith("$id.") }.forEach { remove(it) }
         apply()

@@ -63,6 +63,12 @@
     <string name="refused">Locatie is geblokkeerd voor Seewetter. Sta die toe in de instellingen of kies een vaste plaats.</string>
     <string name="by_hand">Zo plaats je hem zelf</string>
     <string name="by_hand_how">Houd een lege plek op het startscherm ingedrukt. Tik op “Widgets” en dan op “Seewetter”.</string>
+    <string name="not_drawn_tap">Seewetter kon het meer niet tekenen. Tik om te zien waarom.</string>
+    <string name="not_added">Er is geen widget toegevoegd</string>
+    <string name="look_on_pages">Zie je de widget niet? Kijk op de volgende pagina van je startscherm.</string>
+    <string name="not_drawn">De widget kon niet worden getekend</string>
+    <string name="not_drawn_how">Later wordt het opnieuw geprobeerd. Gebeurt het vaker, meld het dan met deze regels. Er staat niets in over je locatie.</string>
+    <string name="copy_and_report">Kopiëren en melden</string>
     <string name="location_blocked">Locatie geblokkeerd</string>
     <string name="open_settings">Instellingen openen</string>
     <string name="on_the_road">Als je onderweg bent, blijft het weer bij %1$s</string>

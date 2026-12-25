@@ -64,7 +64,7 @@ class LakeWidget : AppWidgetProvider() {
                         SeewetterApp.app.listen()
                         Painter.draw(context, due.filter { it in ids(context) })
                     }
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     Log.e(TAG, "drawing failed", e)
                 } finally {
                     // Whatever happened, the next quarter of an hour gets its chance.

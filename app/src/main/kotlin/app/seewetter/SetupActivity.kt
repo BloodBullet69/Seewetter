@@ -41,6 +41,12 @@ class SetupActivity : ComponentActivity() {
     /** While the launcher is asked for another widget: those that were there before. */
     private var awaited: List<Int>? = null
 
+    /** The launcher was asked, but no widget has come. */
+    private var missing by mutableStateOf(false)
+
+    /** The launcher itself has chosen the spot for this widget. */
+    private var placed by mutableIntStateOf(AppWidgetManager.INVALID_APPWIDGET_ID)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The language may have been changed in the settings of the phone while no page was open.
@@ -49,8 +55,6 @@ class SetupActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         widgetId = savedInstanceState?.getInt(WIDGET)?.takeIf { it in LakeWidget.ids(this) } ?: idFrom(intent)
         tuning = savedInstanceState?.getBoolean(TUNING) ?: (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
-        // Leaving with "back" must not remove a widget that is being added: whatever was chosen already counts.
-        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)))
         // The icon stays until there is a picture to show, but nobody shall wait for the network.
         val patience = SystemClock.uptimeMillis() + 1500
         findViewById<View>(android.R.id.content).let { page ->
@@ -66,20 +70,21 @@ class SetupActivity : ComponentActivity() {
             Dress(sessions.palette) {
                 Surface(Modifier.fillMaxSize()) {
                     if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || sessions.of(this, widgetId).guiding) settled = true
-                    if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) Welcome(::wear, ::addWidget) else key(widgetId) {
+                    if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) Welcome(::wear, missing, ::addWidget) else key(widgetId) {
                         val session = remember { sessions.of(this, widgetId) }
                         LaunchedEffect(visits) { session.refresh() }
                         var guided by rememberSaveable { mutableStateOf(session.guiding) }
                         var again by rememberSaveable { mutableStateOf(false) }
-                        if (guided) Wizard(session, again, ::wear, { guided = false; tuning = true }, ::finish)
+                        if (guided) Wizard(session, again, placed == widgetId, ::wear, { guided = false; tuning = true }, ::finish)
                         else {
                             val widgets = remember(visits, session.news) { LakeWidget.ids(this) }
                             // Whoever came from the launcher to change a widget goes back there.
                             val adding = intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
                             BackHandler(tuning && !adding) { tuning = false }
-                            if (tuning) Studio(session, widgets, ::wear, { widgetId = it }, ::addWidget, { again = true; guided = true }) { if (adding) finish() else tuning = false }
+                            if (tuning) Studio(session, widgets, ::wear, { widgetId = it }, missing, ::addWidget, { again = true; guided = true }) { if (adding) finish() else tuning = false }
                             else WeatherPage(session, widgets, visits, ::wear, { widgetId = it }, { settled = true }) { tuning = true }
                         }
+                        remember(visits, session.news) { Store(this).failure(widgetId) }?.let { Failure(it) }
                     }
                 }
             }
@@ -108,10 +113,11 @@ class SetupActivity : ComponentActivity() {
             // The launcher may need a moment to report the widget it has just been given.
             repeat(12) {
                 val known = awaited ?: return@launch
-                LakeWidget.ids(this@SetupActivity).firstOrNull { it !in known }?.let { widgetId = it; awaited = null; visits++; return@launch }
+                LakeWidget.ids(this@SetupActivity).firstOrNull { it !in known }?.let { widgetId = it; placed = it; awaited = null; visits++; return@launch }
                 delay(400)
             }
             awaited = null
+            missing = true
         }
     }
 
@@ -135,6 +141,7 @@ class SetupActivity : ComponentActivity() {
     /** False when the launcher does not take widgets from apps. */
     private fun addWidget(): Boolean = AppWidgetManager.getInstance(this).run {
         awaited = LakeWidget.ids(this@SetupActivity)
+        missing = false
         isRequestPinAppWidgetSupported && requestPinAppWidget(ComponentName(this@SetupActivity, LakeWidget::class.java), null, null)
     }
 

@@ -159,7 +159,7 @@ private data class Wish(val settings: WidgetSettings, val news: Int, val example
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Studio(session: Session, widgets: List<Int>, wear: (Palette) -> Unit, change: (Int) -> Unit, add: () -> Boolean, guide: () -> Unit, done: () -> Unit) {
+fun Studio(session: Session, widgets: List<Int>, wear: (Palette) -> Unit, change: (Int) -> Unit, missing: Boolean, add: () -> Boolean, guide: () -> Unit, done: () -> Unit) {
     val context = LocalContext.current.applicationContext
     var page by rememberSaveable(session.id) { mutableStateOf<Page?>(null) }
     var hurry by remember { mutableStateOf(false) }
@@ -216,7 +216,7 @@ fun Studio(session: Session, widgets: List<Int>, wear: (Palette) -> Unit, change
                 Page.RAIN -> RainPanel(session, shot) { page = Page.STRIP }
                 Page.LOOKS -> LooksPanel(session, shot)
                 Page.TRY -> TryPanel(session, shot, session.trial, { if (page == Page.TRY) session.trial = it }, { if (page == Page.TRY) hurry = it })
-                Page.MORE -> MorePanel(session, widgets, add, guide)
+                Page.MORE -> MorePanel(session, widgets, missing, add, guide)
             }
         }
     }

@@ -63,6 +63,12 @@
     <string name="refused">Lokalizacja jest zablokowana dla Seewetter. Zezwól na nią w ustawieniach albo wybierz stałe miejsce.</string>
     <string name="by_hand">Jak samodzielnie dodać widżet</string>
     <string name="by_hand_how">Przytrzymaj puste miejsce na ekranie głównym. Dotknij „Widżety”, a potem „Seewetter”.</string>
+    <string name="not_drawn_tap">Seewetter nie może narysować jeziora. Dotknij, aby zobaczyć dlaczego.</string>
+    <string name="not_added">Nie dodano żadnego widżetu</string>
+    <string name="look_on_pages">Nie widzisz widżetu? Zajrzyj na następną stronę ekranu głównego.</string>
+    <string name="not_drawn">Nie udało się narysować widżetu</string>
+    <string name="not_drawn_how">Kolejna próba nastąpi później. Jeśli to się powtarza, zgłoś to razem z tymi wierszami. Nie ma w nich nic o Twojej lokalizacji.</string>
+    <string name="copy_and_report">Skopiuj i zgłoś</string>
     <string name="location_blocked">Lokalizacja zablokowana</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="on_the_road">W podróży pogoda dotyczy miejsca: %1$s</string>
