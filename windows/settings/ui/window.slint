@@ -1,0 +1,509 @@
+import { AboutSlint, ScrollView, Palette } from "std-widgets.slint";
+import { Look, Colours, Ring, Words, Told, Dots, Press, Toggle, Choice, Amount, Select, Row } from "parts.slint";
+export { Look, Colours }
+
+// Everything this window says, in the language of the user.
+export struct Say {
+    desktop: string, place: string, place-name: string, hours: string, units: string, temperature: string, time: string, strip: string,
+    animals: string, games: string, autostart: string, blocked: string, blocked-open: string, language: string, undo: string, reset: string,
+    about: string, back: string, move-hint: string, free: string, licences: string, design: string, thanks: string, post: string, data: string,
+}
+
+// A piece of writing that can be moved. Places and sizes are in pixels of the screen; they include the air for the frame.
+export struct Piece { there: bool, name: string, spot: string, x: int, y: int, width: int, height: int, written: bool, writing: image, dashed: image, closed: image }
+export struct Found { name: string, region: string }
+
+component Movable {
+    in property <Piece> piece;
+    // Stands there as long as there is no weather.
+    in property <string> instead;
+    in property <image> hand;
+    in property <bool> at-left;
+    in property <string> hint;
+    callback hold();
+    callback drag(int, int);
+    callback drop();
+    callback cancel();
+    callback step(int, int, bool);
+
+    property <length> grab-x;
+    property <length> grab-y;
+    property <bool> held;
+    // Whoever comes with the mouse needs no ring, but can go on with the keys.
+    property <bool> by-keys;
+
+    x: root.piece.x * 1phx;
+    y: root.piece.y * 1phx;
+    width: root.piece.width * 1phx;
+    height: root.piece.height * 1phx;
+    visible: root.piece.there;
+    accessible-role: button;
+    accessible-label: root.piece.name + ", " + root.piece.spot;
+    accessible-description: root.hint;
+    forward-focus: keys;
+
+    if (root.piece.written): Image { width: 100%; height: 100%; source: root.piece.writing; image-rendering: pixelated; accessible-role: none; }
+    if (!root.piece.written): Words { accessible-role: none; width: 100%; height: 100%; text: root.instead; font-size: 13px; color: white; horizontal-alignment: center; wrap: word-wrap; }
+    Image { width: 100%; height: 100%; source: touch.has-hover || root.held || keys.has-focus ? root.piece.closed : root.piece.dashed; image-rendering: pixelated; accessible-role: none; }
+    // The hand of the app holds the side that is nearer to the middle, where it is beside the writing.
+    if (!root.held): Image {
+        property <length> over: 3 * max(1, round(1px / 1phx)) * 1phx;
+        x: root.at-left ? parent.width - self.over : self.over - self.width;
+        y: floor((parent.height - self.height) / 2 / 1phx) * 1phx;
+        width: self.source.width * max(1, round(1px / 1phx)) * 1phx;
+        height: self.source.height * max(1, round(1px / 1phx)) * 1phx;
+        source: root.hand;
+        image-rendering: pixelated;
+        accessible-role: none;
+    }
+    // The keyboard is here: a second line outside of the first one, dark and light, to be seen on any picture.
+    if (keys.has-focus && root.by-keys): Rectangle { x: -4px; y: -4px; width: parent.width + 8px; height: parent.height + 8px; border-width: 2px; border-color: white; border-radius: 3px; }
+    if (keys.has-focus && root.by-keys): Rectangle { x: -2px; y: -2px; width: parent.width + 4px; height: parent.height + 4px; border-width: 2px; border-color: black; border-radius: 2px; }
+
+    touch := TouchArea {
+        enabled: root.piece.there;
+        mouse-cursor: move;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) { root.grab-x = self.mouse-x; root.grab-y = self.mouse-y; root.held = true; keys.focus(); root.by-keys = false; root.hold(); }
+            if (event.kind == PointerEventKind.up && root.held) { root.held = false; root.drop(); }
+            if (event.kind == PointerEventKind.cancel && root.held) { root.held = false; root.cancel(); }
+        }
+        moved => { if (root.held) { root.drag((root.x + self.mouse-x - root.grab-x) / 1phx, (root.y + self.mouse-y - root.grab-y) / 1phx); } }
+    }
+
+    keys := FocusScope {
+        enabled: root.piece.there;
+        focus-on-click: false;
+        width: 0;
+        focus-gained(reason) => { root.by-keys = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if (event.text == Key.LeftArrow || event.text == Key.RightArrow || event.text == Key.UpArrow || event.text == Key.DownArrow) { root.by-keys = true; }
+            if (event.text == Key.LeftArrow) { root.step(-1, 0, event.modifiers.shift); return accept; }
+            if (event.text == Key.RightArrow) { root.step(1, 0, event.modifiers.shift); return accept; }
+            if (event.text == Key.UpArrow) { root.step(0, -1, event.modifiers.shift); return accept; }
+            if (event.text == Key.DownArrow) { root.step(0, 1, event.modifiers.shift); return accept; }
+            if (event.text == Key.Escape && root.held) { root.held = false; root.cancel(); return accept; }
+            reject
+        }
+    }
+}
+
+component Link {
+    in property <string> text;
+    in property <string> name: root.text;
+    callback clicked;
+    height: 24px;
+    min-width: words.min-width;
+    horizontal-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: keys;
+    Ring { on: keys.has-focus; round: 2px; }
+    words := Words { accessible-role: none; height: 100%; text: root.text; }
+    Rectangle { y: parent.height - 3px; height: 1px; background: touch.has-hover ? Look.now.ink : Look.now.edge; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    keys := FocusScope {
+        focus-on-click: false;
+        width: 0;
+        key-pressed(event) => { if (event.text == Key.Return || event.text == Key.Space) { root.clicked(); return accept; } reject }
+    }
+}
+
+// The field for the place: shows the chosen one, looks for another as soon as somebody types.
+component Search {
+    in property <Say> say;
+    in property <string> place;
+    in property <string> region;
+    in property <[Found]> found;
+    in property <string> note;
+    in property <string> told;
+    callback search(string);
+    callback leave();
+    callback take(int);
+
+    property <int> marked;
+    property <bool> open: root.found.length > 0;
+
+    public function show(text: string) { field.text = text; }
+    public function ask() { field.focus(); }
+    function pick(index: int) { root.take(index); field.clear-focus(); }
+    function back() { root.leave(); field.text = root.place; field.select-all(); }
+    changed found => { root.marked = 0; }
+    changed place => { field.text = root.place; }
+    init => { field.text = root.place; }
+
+    VerticalLayout {
+        Row {
+            name: root.say.place;
+            Rectangle {
+                width: 270px;
+                height: 32px;
+                Ring { on: field.has-focus; }
+                Rectangle {
+                    border-radius: 6px;
+                    background: over.has-hover ? Look.now.field : Look.now.panel;
+                    border-width: 1px;
+                    border-color: Look.now.edge;
+                }
+                over := TouchArea { mouse-cursor: text; clicked => { field.focus(); } }
+                Words { accessible-role: none; x: 12px; width: parent.width - 24px; height: 100%; visible: field.text == "" && field.preedit-text == ""; text: root.say.place-name; color: Look.now.soft; overflow: elide; }
+                Rectangle {
+                    x: 12px;
+                    width: parent.width - 24px;
+                    clip: true;
+                    field := TextInput {
+                        property <length> shift;
+                        x: min(0px, self.shift);
+                        width: max(parent.width, self.preferred-width + 2px);
+                        height: 100%;
+                        vertical-alignment: center;
+                        font-size: 14px;
+                        color: Look.now.ink;
+                        selection-background-color: Look.now.glow;
+                        selection-foreground-color: Look.now.on-glow;
+                        accessible-role: text-input;
+                        accessible-label: root.say.place;
+                        accessible-placeholder-text: root.say.place-name;
+                        accessible-description: root.region;
+                        accessible-value <=> self.text;
+                        cursor-position-changed(at) => {
+                            if (at.x + self.shift < 0px) { self.shift = -at.x; }
+                            if (at.x + self.shift > parent.width - 2px) { self.shift = parent.width - 2px - at.x; }
+                        }
+                        changed has-focus => { if (self.has-focus) { self.select-all(); } else { root.leave(); } }
+                        edited => { root.search(self.text); }
+                        accepted => { if (root.open) { root.pick(root.marked); } }
+                        key-pressed(event) => {
+                            if (event.text == Key.DownArrow && root.open) { root.marked = min(root.found.length - 1, root.marked + 1); return accept; }
+                            if (event.text == Key.UpArrow && root.open) { root.marked = max(0, root.marked - 1); return accept; }
+                            if (event.text == Key.Escape && (root.open || self.text != root.place)) { root.back(); return accept; }
+                            reject
+                        }
+                    }
+                }
+            }
+        }
+        if (root.note != ""): VerticalLayout {
+            padding-bottom: 8px;
+            Told { text: root.note; color: Look.now.soft; font-size: 13px; accessible-live-region: polite; }
+        }
+        // Only for the ears: the eyes see the list.
+        if (root.open): Rectangle { height: 0; clip: true; Text { text: root.told + ": " + root.found[root.marked].name + ", " + root.found[root.marked].region; accessible-live-region: polite; } }
+        if (root.open): Rectangle {
+            accessible-role: list;
+            accessible-label: root.told;
+            accessible-item-count: root.found.length;
+            VerticalLayout {
+                padding-bottom: 8px;
+                for one[i] in root.found: Rectangle {
+                    height: 36px;
+                    border-radius: 6px;
+                    background: i == root.marked ? Look.now.field : transparent;
+                    accessible-role: list-item;
+                    accessible-label: one.region == "" ? one.name : one.name + ", " + one.region;
+                    accessible-item-index: i;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: i == root.marked;
+                    accessible-action-default => { root.pick(i); }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        Words { accessible-role: none; text: one.name; font-weight: 600; overflow: elide; horizontal-stretch: 0; }
+                        Words { accessible-role: none; text: one.region; color: Look.now.soft; overflow: elide; horizontal-stretch: 1; horizontal-alignment: right; }
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        changed has-hover => { if (self.has-hover) { root.marked = i; } }
+                        clicked => { root.pick(i); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Settings inherits Window {
+    title: "Seewetter";
+    background: Look.now.ground;
+    default-font-family: "Segoe UI Variable Text";
+    default-font-size: 14px;
+    min-width: 460px;
+    min-height: 360px;
+
+    in property <Say> say;
+    out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+    // For looking at it in the other one than Windows has.
+    public function wear(dark: bool) { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
+
+    // The picture. Its size in pixels of the screen follows from the window; both sides ask for a new one when that changes.
+    in property <image> lake;
+    in property <int> lake-width;
+    in property <int> lake-height;
+    in property <color> shore;
+    in property <string> broken;
+    in property <Piece> temperature;
+    in property <Piece> strip;
+    in property <int> line-down: -1;
+    in property <int> line-across: -1;
+    // In a wide window names and controls stay near each other.
+    in property <length> side: 20px;
+    in property <image> undo-sign;
+    in property <image> hand;
+    out property <length> usual-height: root.lake-height * 1phx + state-line.preferred-height + rows.preferred-height + foot.preferred-height;
+    callback measured();
+    property <float> scale: 1px / 1phx;
+    changed scale => { root.measured(); }
+    changed width => { root.measured(); }
+    changed height => { root.measured(); }
+
+    callback hold(int);
+    callback drag(int, int, int);
+    callback drop(int);
+    callback cancel(int);
+    callback step(int, int, int, bool);
+
+    in property <string> state;
+    in property <bool> runs;
+    in property <string> state-act;
+    in property <bool> state-can: true;
+    in property <string> trouble;
+    callback act();
+
+    in property <string> place;
+    in property <string> region;
+    in property <[Found]> found;
+    in property <string> search-note;
+    in property <string> found-told;
+    callback search(string);
+    callback leave-search();
+    callback take(int);
+
+    in property <[string]> hour-names;
+    in property <int> hours;
+    callback set-hours(int);
+    in property <[string]> degree-names;
+    in property <int> degrees;
+    callback set-degrees(int);
+    in property <[string]> clock-names;
+    in property <int> clock;
+    callback set-clock(int);
+    in property <int> animals;
+    in property <string> animals-told;
+    callback set-animals(int);
+    in property <bool> games;
+    callback set-games(bool);
+    in property <bool> autostart;
+    in property <bool> autostart-blocked;
+    callback set-autostart(bool);
+    callback open-autostart();
+    in property <[string]> language-names;
+    in property <int> language;
+    callback set-language(int);
+
+    in property <bool> can-undo;
+    in property <bool> can-reset;
+    callback undo();
+    callback reset();
+    callback open(string);
+
+    in-out property <bool> telling;
+    public function show-place(text: string) { looking.show(text); }
+    public function ask-place() { looking.ask(); }
+
+    FocusScope {
+        // Only hears what nobody else wants.
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(event) => {
+            if (event.modifiers.control && event.text == "z") { root.undo(); return accept; }
+            if (event.text == Key.Escape && root.telling) { root.telling = false; return accept; }
+            reject
+        }
+
+        VerticalLayout {
+            // The desktop in small.
+            Rectangle {
+                height: root.lake-height * 1phx;
+                background: root.shore;
+                desk := Rectangle {
+                    x: floor((parent.width - self.width) / 2 / 1phx) * 1phx;
+                    y: 0;
+                    width: root.lake-width * 1phx;
+                    height: root.lake-height * 1phx;
+                    clip: true;
+                    accessible-role: groupbox;
+                    accessible-label: root.say.desktop;
+
+                    Image { width: 100%; height: 100%; source: root.lake; image-rendering: pixelated; accessible-role: none; }
+                    if (root.line-down >= 0): Rectangle { x: root.line-down * 1phx; width: max(1, round(1px / 1phx)) * 1phx; height: 100%; background: white; }
+                    if (root.line-across >= 0): Rectangle { y: root.line-across * 1phx; height: max(1, round(1px / 1phx)) * 1phx; width: 100%; background: white; }
+                    Movable {
+                        piece: root.temperature;
+                        instead: root.degree-names[root.degrees];
+                        hand: root.hand;
+                        at-left: self.x + self.width / 2 < desk.width / 2;
+                        hint: root.say.move-hint;
+                        hold => { root.hold(0); }
+                        drag(x, y) => { root.drag(0, x, y); }
+                        drop => { root.drop(0); }
+                        cancel => { root.cancel(0); }
+                        step(x, y, far) => { root.step(0, x, y, far); }
+                    }
+                    Movable {
+                        piece: root.strip;
+                        instead: root.strip.name;
+                        hand: root.hand;
+                        at-left: self.x + self.width / 2 < desk.width / 2;
+                        hint: root.say.move-hint;
+                        hold => { root.hold(1); }
+                        drag(x, y) => { root.drag(1, x, y); }
+                        drop => { root.drop(1); }
+                        cancel => { root.cancel(1); }
+                        step(x, y, far) => { root.step(1, x, y, far); }
+                    }
+                    if (root.broken != ""): Told { x: 40px; width: parent.width - 80px; height: 100%; text: root.broken; color: white; horizontal-alignment: center; }
+                }
+            }
+
+            state-line := VerticalLayout {
+                visible: !root.telling;
+                height: root.telling ? 12px : self.preferred-height;
+                vertical-stretch: 0;
+                padding-left: root.side;
+                padding-right: root.side;
+                padding-top: 12px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 10px;
+                            height: 10px;
+                            border-radius: 5px;
+                            background: root.runs ? Look.now.glow : transparent;
+                            border-width: root.runs ? 0px : 1.5px;
+                            border-color: Look.now.edge;
+                        }
+                    }
+                    Told { text: root.state; font-weight: 600; horizontal-stretch: 1; wrap: no-wrap; overflow: elide; accessible-live-region: polite; }
+                    Press { text: root.state-act; strong: !root.runs; enabled: root.state-can; clicked => { root.act(); } }
+                }
+                if (root.trouble != ""): VerticalLayout {
+                    padding-top: 10px;
+                    padding-bottom: 4px;
+                    Told { text: root.trouble; accessible-live-region: polite; }
+                }
+                Dots {}
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+                min-height: 80px;
+                ScrollView {
+                    visible: root.telling;
+                    horizontal-scrollbar-policy: always-off;
+                    mouse-drag-pan-enabled: false;
+                    VerticalLayout {
+                        padding-left: root.side;
+                        padding-right: root.side;
+                        spacing: 6px;
+                        alignment: start;
+                        HorizontalLayout {
+                            spacing: 20px;
+                            Told { text: root.say.free; font-weight: 600; horizontal-stretch: 1; preferred-width: 100px; }
+                            VerticalLayout { alignment: center; Link { text: root.say.licences; clicked => { root.open("licences"); } } }
+                        }
+                        Dots {}
+                        Told { text: root.say.design + ". " + root.say.thanks; }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 20px;
+                            Link { text: "Pixel weather"; clicked => { root.open("https://chatcn.dev/docs/components/pixel-weather"); } }
+                            Link { text: "Aaditya Chowdhury"; clicked => { root.open("https://x.com/AadiChowdhury7"); } }
+                            Link { text: root.say.post; clicked => { root.open("https://x.com/AadiChowdhury7/status/2135593746108387464"); } }
+                        }
+                        Dots {}
+                        Told { text: root.say.data; }
+                        HorizontalLayout { alignment: start; Link { text: "Open-Meteo.com"; clicked => { root.open("https://open-meteo.com/"); } } }
+                        Dots {}
+                        // Its own air at the left would put it out of line.
+                        Rectangle { height: 104px; AboutSlint { x: -16px; width: 136px; height: 100%; } }
+                    }
+                }
+                view := ScrollView {
+                    visible: !root.telling;
+                    horizontal-scrollbar-policy: always-off;
+                    mouse-drag-pan-enabled: false;
+                    rows := VerticalLayout {
+                        padding-left: root.side;
+                        padding-right: root.side;
+                        padding-bottom: 2px;
+                        alignment: start;
+                        looking := Search {
+                            say: root.say;
+                            place: root.place;
+                            region: root.region;
+                            found: root.found;
+                            note: root.search-note;
+                            told: root.found-told;
+                            search(text) => { root.search(text); }
+                            leave => { root.leave-search(); }
+                            take(index) => { root.take(index); }
+                        }
+                        Row {
+                            name: root.say.hours;
+                            Choice { name: root.say.hours; options: root.hour-names; chosen: root.hours; choose(i) => { root.set-hours(i); } }
+                        }
+                        Row {
+                            name: root.say.units;
+                            Choice { name: root.say.temperature; options: root.degree-names; chosen: root.degrees; choose(i) => { root.set-degrees(i); } }
+                            Choice { name: root.say.time; options: root.clock-names; chosen: root.clock; choose(i) => { root.set-clock(i); } }
+                        }
+                        Row {
+                            name: root.say.animals;
+                            Words { accessible-role: none; text: root.animals-told; color: Look.now.soft; horizontal-alignment: right; horizontal-stretch: 0; }
+                            Amount { width: 150px; name: root.say.animals; value: root.animals; told: root.animals-told; set(value) => { root.set-animals(value); } }
+                        }
+                        Dots {}
+                        Row {
+                            name: root.say.games;
+                            VerticalLayout { alignment: center; Toggle { name: root.say.games; on: root.games; turn(on) => { root.set-games(on); } } }
+                        }
+                        Row {
+                            name: root.say.autostart;
+                            VerticalLayout { alignment: center; Toggle { name: root.say.autostart; on: root.autostart; turn(on) => { root.set-autostart(on); } } }
+                        }
+                        if (root.autostart && root.autostart-blocked): HorizontalLayout {
+                            spacing: 12px;
+                            padding-bottom: 8px;
+                            Told { text: root.say.blocked; color: Look.now.soft; font-size: 13px; horizontal-stretch: 1; preferred-width: 100px; }
+                            Link { text: root.say.blocked-open; clicked => { root.open-autostart(); } }
+                        }
+                        Row {
+                            name: root.say.language;
+                            Select { width: 190px; name: root.say.language; options: root.language-names; chosen: root.language; below: root.height - self.absolute-position.y; choose(i) => { root.set-language(i); } }
+                        }
+                    }
+                }
+            }
+
+            foot := VerticalLayout {
+                vertical-stretch: 0;
+                padding-left: root.side;
+                padding-right: root.side;
+                padding-bottom: 12px;
+                Dots {}
+                HorizontalLayout {
+                    spacing: 4px;
+                    if (root.telling): Press { plain: true; text: root.say.back; sign: root.undo-sign; clicked => { root.telling = false; } }
+                    if (!root.telling): Press { plain: true; text: root.say.undo; sign: root.undo-sign; enabled: root.can-undo; clicked => { root.undo(); } }
+                    if (!root.telling): Press { plain: true; text: root.say.reset; enabled: root.can-reset; clicked => { root.reset(); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    if (!root.telling): Press { plain: true; text: root.say.about; clicked => { root.telling = true; } }
+                }
+            }
+        }
+    }
+}

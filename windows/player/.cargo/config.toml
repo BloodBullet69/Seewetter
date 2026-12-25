@@ -1,0 +1,6 @@
+# Builds with the small free toolchain; no Visual Studio needed.
+[build]
+target = "x86_64-pc-windows-gnullvm"
+[target.x86_64-pc-windows-gnullvm]
+linker = "rust-lld"
+rustflags = ["-Clink-self-contained=yes", "-Clinker-flavor=ld.lld"]

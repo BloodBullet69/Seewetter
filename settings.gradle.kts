@@ -16,4 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "seewetter"
 
-include(":scene", ":weather", ":app", ":preview")
+include(":scene", ":weather", ":app", ":preview", ":desktop")
+project(":desktop").projectDir = file("windows/lake")
