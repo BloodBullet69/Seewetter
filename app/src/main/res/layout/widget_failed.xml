@@ -3,7 +3,10 @@
     android:id="@+id/failed"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:autoSizeMaxTextSize="16sp"
+    android:autoSizeMinTextSize="8sp"
+    android:autoSizeTextType="uniform"
     android:background="#11394d"
     android:gravity="center"
-    android:padding="16dp"
+    android:padding="10dp"
     android:textColor="#fcf2d9" />

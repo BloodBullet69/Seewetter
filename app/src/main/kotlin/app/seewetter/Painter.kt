@@ -47,21 +47,31 @@ object Painter {
         } catch (e: Throwable) {
             // Errors as well: whatever is missing on a phone, its owner should hear of it.
             Log.e(LakeWidget.TAG, "widget could not be drawn", e)
-            store.failed(id, "${e.javaClass.name}: ${e.message}".take(300))
+            store.failed(id, reason(e, store.settings(id).place?.name))
             // An older picture is better than none.
             if (!store.everDrawn(id)) runCatching { manager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.widget_failed).apply { setTextViewText(R.id.failed, say(R.string.not_drawn_tap)); setOnClickPendingIntent(R.id.failed, open(context, id)) }) }
         }
     }
 
+    /** The innermost cause and where it happened, without anything that could tell where somebody lives. */
+    private fun reason(e: Throwable, place: String?): String {
+        val cause = generateSequence(e) { it.cause }.take(8).last()
+        val told = "${cause.javaClass.name}: ${cause.message}".replace(Regex("-?\\d+[.,]\\d+"), "…").let { if (place.isNullOrBlank()) it else it.replace(place, "…") }
+        return (listOf(told.take(300)) + cause.stackTrace.take(5).map { "${it.className}.${it.methodName}:${it.lineNumber}" }).joinToString("\n")
+    }
+
     /**
      * The launcher of Samsung phones with Android 16 is said to ignore a picture that does not come in an ordinary
-     * layout, and "loading" would stay for good. From Android 17 on the picture must not be put into another layout.
+     * layout, and "loading" would stay for good. From Android 17 on the picture stays bare, for the platform may refuse a
+     * nested one there; should an older one refuse it, too, the bare picture has to do.
      */
-    private fun framed(context: Context, picture: RemoteViews): RemoteViews = if (Build.VERSION.SDK_INT >= 37) picture else RemoteViews(context.packageName, R.layout.widget_frame).apply {
-        // The launcher may keep the frame from one update to the next.
-        removeAllViews(R.id.frame)
-        addView(R.id.frame, picture)
-    }
+    private fun framed(context: Context, picture: RemoteViews): RemoteViews = if (Build.VERSION.SDK_INT >= 37) picture else runCatching {
+        RemoteViews(context.packageName, R.layout.widget_frame).apply {
+            // The launcher may keep the frame from one update to the next.
+            removeAllViews(R.id.frame)
+            addView(R.id.frame, picture)
+        }
+    }.getOrDefault(picture)
 
     /** Size of a widget in pixels, how much smaller One UI shows it, and the part of the scene that suits it and its card. */
     class Frame(val width: Int, val height: Int, val shrink: Float, val scale: Float, val view: View)

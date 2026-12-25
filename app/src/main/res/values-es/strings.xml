@@ -67,8 +67,8 @@
     <string name="not_added">No se ha añadido ningún widget</string>
     <string name="look_on_pages">¿No ves el widget? Mira en la página siguiente de la pantalla de inicio.</string>
     <string name="not_drawn">No se ha podido dibujar el widget</string>
-    <string name="not_drawn_how">Se volverá a intentar más tarde. Si sigue pasando, avísanos con estas líneas. No contienen nada sobre tu lugar.</string>
-    <string name="copy_and_report">Copiar y avisar</string>
+    <string name="not_drawn_how">Se volverá a intentar más tarde. Si sigue pasando, informa del problema y adjunta estas líneas. No contienen nada sobre tu ubicación.</string>
+    <string name="copy_and_report">Copiar e informar</string>
     <string name="location_blocked">Ubicación bloqueada</string>
     <string name="open_settings">Abrir ajustes</string>
     <string name="on_the_road">Cuando viajas, el tiempo sigue siendo el de %1$s</string>

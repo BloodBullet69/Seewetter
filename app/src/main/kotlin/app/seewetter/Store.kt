@@ -157,14 +157,17 @@ class Store(private val context: Context) {
     /** Why the widget could not be drawn last time, or null when it could. */
     fun failure(id: Int): String? = prefs.getString("$id.failure", null)
 
-    fun failed(id: Int, why: String) = prefs.edit().putString("$id.failure", why).apply()
+    /** The first reason stays until a picture succeeds: what fails after it is often only a consequence. */
+    fun failed(id: Int, why: String) { if (failure(id) == null) prefs.edit().putString("$id.failure", why).apply() }
 
-    /** Whether the launcher has ever been given a picture. */
+    /** Whether the launcher has been given a picture since it last lost all of them, see [begin]. */
     fun everDrawn(id: Int): Boolean = prefs.getBoolean("$id.drawn", false)
 
     fun drawn(id: Int) {
         if (!everDrawn(id) || failure(id) != null) prefs.edit().putBoolean("$id.drawn", true).remove("$id.failure").apply()
     }
+
+    fun begin(id: Int) = prefs.edit().remove("$id.drawn").remove("$id.failure").apply()
 
     fun forget(id: Int) = prefs.edit().run {
         prefs.all.keys.filter { it.startsWith("$id.") }.forEach { remove(it) }

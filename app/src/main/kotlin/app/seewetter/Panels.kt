@@ -232,9 +232,9 @@ fun Failure(why: String) {
     val context = LocalContext.current
     var open by rememberSaveable(why) { mutableStateOf(true) }
     val report = remember(why) { "Seewetter ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}, Android ${android.os.Build.VERSION.RELEASE} (${android.os.Build.VERSION.SDK_INT_FULL}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n$why" }
-    if (open) AlertDialog({ open = false }, title = { Text(say(R.string.not_drawn)) }, text = { Text(say(R.string.not_drawn_how) + "\n\n" + report) },
+    if (open) AlertDialog({ open = false }, title = { Text(say(R.string.not_drawn)) }, text = { Text(say(R.string.not_drawn_how) + "\n\n" + report, Modifier.verticalScroll(rememberScrollState())) },
         dismissButton = { TextButton({ open = false }) { Text(say(R.string.close)) } },
-        confirmButton = { TextButton({ open = false; context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Seewetter", report)); context.visit(ISSUES) }) { Text(say(R.string.copy_and_report)) } })
+        confirmButton = { TextButton({ context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Seewetter", report)); if (context.visit(ISSUES)) open = false }) { Text(say(R.string.copy_and_report)) } })
 }
 
 /** Says what is wrong and, where only the system can help, leads there. */
@@ -248,8 +248,8 @@ const val OPEN_METEO = "https://open-meteo.com/"
 private const val ISSUES = "https://github.com/BloodBullet69/Seewetter/issues/new/choose"
 private const val PIXEL_WEATHER = "https://chatcn.dev/docs/components/pixel-weather"
 
-/** Opens a page in the browser, if there is one. */
-fun android.content.Context.visit(page: String) { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+/** Opens a page in the browser; false if there is none. */
+fun android.content.Context.visit(page: String): Boolean = runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
 
 fun android.content.Context.openAppSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 

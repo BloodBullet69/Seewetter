@@ -157,7 +157,7 @@ private enum class Step { WHERE, ALWAYS, AMOUNT }
 
 /**
  * Three questions for a new widget, one at a time. Every answer counts at once, so whoever leaves in between comes back
- * to the first question that is still open. The widget may be [elsewhere] than on the page that is seen first.
+ * to the first question that is still open. With [elsewhere], the widget may not be on the page of the home screen that is seen first.
  */
 @Composable
 fun Wizard(session: Session, again: Boolean, elsewhere: Boolean, wear: (Palette) -> Unit, tune: () -> Unit, done: () -> Unit) {

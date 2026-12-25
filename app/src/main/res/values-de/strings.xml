@@ -64,7 +64,7 @@
     <string name="by_hand">So legst du es selbst dorthin</string>
     <string name="by_hand_how">Halte eine freie Stelle auf dem Startbildschirm gedrückt. Tippe auf „Widgets“ und dann auf „Seewetter“.</string>
     <string name="not_drawn_tap">Seewetter konnte den See nicht zeichnen. Tippe, um den Grund zu sehen.</string>
-    <string name="not_added">Es ist kein Widget dazugekommen</string>
+    <string name="not_added">Es wurde kein Widget hinzugefügt</string>
     <string name="look_on_pages">Du siehst das Widget nicht? Schau auf der nächsten Seite deines Startbildschirms nach.</string>
     <string name="not_drawn">Das Widget konnte nicht gezeichnet werden</string>
     <string name="not_drawn_how">Es wird später noch einmal versucht. Wenn es öfter vorkommt, melde es bitte mit diesen Zeilen. Über deinen Ort steht nichts darin.</string>

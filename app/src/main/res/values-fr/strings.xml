@@ -67,7 +67,7 @@
     <string name="not_added">Aucun widget n’a été ajouté</string>
     <string name="look_on_pages">Tu ne vois pas le widget\u00A0? Regarde sur la page suivante de l’écran d’accueil.</string>
     <string name="not_drawn">Le widget n’a pas pu être dessiné</string>
-    <string name="not_drawn_how">Nouvel essai plus tard. Si cela se répète, signale-le avec ces lignes. Elles ne disent rien de ta position.</string>
+    <string name="not_drawn_how">Un nouvel essai aura lieu plus tard. Si cela se répète, signale-le avec ces lignes. Elles ne disent rien de ta position.</string>
     <string name="copy_and_report">Copier et signaler</string>
     <string name="location_blocked">Position bloquée</string>
     <string name="open_settings">Ouvrir les paramètres</string>

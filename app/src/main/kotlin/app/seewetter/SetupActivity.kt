@@ -49,12 +49,16 @@ class SetupActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Opened again from the list of recent apps: what was once asked for is long done.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) intent = Intent(Intent.ACTION_MAIN)
         // The language may have been changed in the settings of the phone while no page was open.
         SeewetterApp.app.relearn()
         // The page is always dark, whatever the phone is set to.
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         widgetId = savedInstanceState?.getInt(WIDGET)?.takeIf { it in LakeWidget.ids(this) } ?: idFrom(intent)
         tuning = savedInstanceState?.getBoolean(TUNING) ?: (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+        // A launcher that remembers this page from before 1.7.1 still waits for an answer, or it removes the widget.
+        if (tuning && callingActivity != null) setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
         // The icon stays until there is a picture to show, but nobody shall wait for the network.
         val patience = SystemClock.uptimeMillis() + 1500
         findViewById<View>(android.R.id.content).let { page ->
@@ -100,6 +104,7 @@ class SetupActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        missing = false
         tuning = intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
         widgetId = idFrom(intent)
     }
@@ -124,9 +129,8 @@ class SetupActivity : ComponentActivity() {
     private fun idFrom(intent: Intent): Int {
         val asked = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         val ids = LakeWidget.ids(this)
-        val adding = intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
         // From the app list: whichever is being edited, else one whose questions are still open.
-        return if (asked in ids || adding) asked else widgetId.takeIf { it in ids } ?: Store(this).let { store -> ids.firstOrNull { store.guiding(it) || store.settings(it).place == null } } ?: ids.firstOrNull() ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        return if (asked in ids) asked else widgetId.takeIf { it in ids } ?: Store(this).let { store -> ids.firstOrNull { store.guiding(it) || store.settings(it).place == null } } ?: ids.firstOrNull() ?: AppWidgetManager.INVALID_APPWIDGET_ID
     }
 
     /** Whether there is something to look at. */

@@ -24,6 +24,8 @@ class LakeWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         FetchWorker.schedule(context)
+        // New, after a restart or an update of the app: the launcher has no picture any more.
+        ids.forEach { Store(context).begin(it) }
         inBackground(context, ids.toList())
     }
 
