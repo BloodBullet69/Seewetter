@@ -51,4 +51,4 @@ Painting sky, mountain and forest once for all 40 animation frames (`Backdrop`; 
 - Battery use over a whole day.
 - Launchers other than One UI and the emulator's. The real phone measurements date from early builds; later versions were checked mainly in the emulator.
 - TalkBack on the weather page by hand, or during the tour.
-- Scripts other than Latin.
+- Scripts other than Latin and Arabic. Arabic was checked in the emulator with Android 16, without a native speaker.

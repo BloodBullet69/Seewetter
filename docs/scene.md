@@ -98,7 +98,7 @@ For all this the weather request also needs wind speed, wind direction, snow dep
 
 ## Languages
 
-- All words are in `strings.xml`, one file per language: German, English, Spanish, French, Italian, Portuguese, Dutch and Polish; English is the default. `scene` and `weather` only know `Word`, and the app fills in the translation (`Tongue`, `Say.kt`). Without the app, that is in tests and in the preview program, they speak German.
+- All words are in `strings.xml`, one file per language: German, English, Spanish, French, Italian, Portuguese, Dutch, Polish and Arabic; English is the default. `scene` and `weather` only know `Word`, and the app fills in the translation (`Tongue`, `Say.kt`). Without the app, that is in tests and in the preview program, they speak German.
 - Date, weekdays, decimal separator, first day of the week and clock come from the phone; digits are always 0 to 9.
 - **Selectable** under "More settings": Language (Same as phone, or one of the languages; the list comes from the files, `LocaleConfig`), rain in liters, millimeters or inches, snow in centimeters or inches, wind in km/h, m/s or mph (then visibility in miles, too). Android remembers the language itself (`LocaleManager`); the units apply to all widgets.
 - Without a choice of your own, the units follow the country of the phone and its measurement settings. In German they are always liters, centimeters and km/h.
